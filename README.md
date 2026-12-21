@@ -2,22 +2,46 @@
 
 **Your cravings. Your rules. One conversation.**
 
-Twiggy Genie is an India AI Open Round 2 food-ordering project. A React dashboard and external MCP clients share the same authenticated catalogue, cart and simulated order service. No money changes hands and no food is dispatched.
+Twiggy Genie lets compatible AI assistants search 3,000 dishes and place simulated food orders through eight authenticated MCP tools.<br>
+It checks diet, allergens, budget and delivery time, explains recommendations, and helps groups compare meal plans.<br>
+Checkout revalidates the cart and requires a single-use confirmation, with a second approval above ₹2,000.
 
-**Smarter decisions. Better meals.** Open **Try a demo** to enter a fresh Bengaluru account. Click **Make It Fit → Try the dosa example → Find combinations** to reproduce the ₹613 to ₹544 comparison, or type “Show spicy vegetarian food under ₹300” in Home. The cart changes only when you apply a plan. To complete checkout, review a preview and confirm.
+## Reviewer quick start
 
-This version builds on Git revision `f483549`. The private handoff includes the three JSON files in `data/` and a prebuilt web client. For a quick start on Windows run `run.cmd`. On Linux with Python 3.12 and Node 24, run these commands from the project folder.
+**Test login** — Select **Try a demo** to create an isolated vegetarian Bengaluru account. No password or shared credentials are needed. For email and password testing, use the [disposable login generator](#dedicated-test-login).
+
+**Try an order** — Enter “Show spicy vegetarian food under ₹300” on Home. Add a suggestion, preview the order and approve it to see tracking. No payment or physical delivery takes place.
+
+**Try the optimizer** — In **Make It Fit**, choose **Try the dosa example → Find combinations**. The example costs ₹613 before optimization and ₹544 after. Applying a proposal changes the cart. Checkout is separate.
+
+| Feature status | Verification |
+|---|---|
+| Streamable HTTP `/mcp` and `POST /api/eval/token` | All eight tools exercised with the official Python MCP client |
+| Catalogue, cart, confirmations and tracking | 58 automated tests passed across the application |
+| Discovery, group planning, budget and wallet | Desktop, tablet and mobile Chromium checks passed |
+| Organizer scenarios | 34 of 40 passed in rule-based mode. [Six cases remain unresolved](PROJECT_AUDIT.md) |
+| Live Groq and Gemini requests | Unverified. Tests used intercepted provider responses |
+| Hosting | Local app and Docker verified. Public availability through 31 January 2027 remains unverified |
+
+## Setup from a public clone
+
+Use Python 3.12, Node.js 24, npm and the original organizer archive. The repository excludes the private catalogue. Supply it on the first run. The importer reads the three expected JSON files and checks their IDs before loading SQLite.
 
 ```sh
+git clone https://github.com/KISNA02/twiggy-genie.git
+cd twiggy-genie
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements.txt
 python -m scripts.configure
+python -m scripts.seed "$HOME/Downloads/1797832421911-twiggy_genie_v1.zip"
 (cd frontend && npm ci && npm run build)
 python -m scripts.start
 ```
 
-The default address is [localhost](http://127.0.0.1:8000). Use the same host with `/mcp` for an MCP client supporting Streamable HTTP and bearer headers. Existing installations can keep their database. Startup creates the two additional tables. Keep the data, local environment, screenshots and private archive out of Git. A public clone needs the original organizer dataset before startup.
+Adjust the ZIP path if necessary. On Windows use the [CMD launcher](#run-on-windows-with-cmd). If the three JSON files already exist in `data/`, skip the archive import. Startup checks the files and creates missing tables. `scripts.configure` uses [.env.example](.env.example) to create a private signing key and enables demo accounts locally.
+
+Open [the dashboard](http://127.0.0.1:8000) and check [catalogue readiness](http://127.0.0.1:8000/api/health). The local client URL is `http://127.0.0.1:8000/mcp`. See the [eight tool contracts](#eight-tools) and [connection instructions](#api-and-external-clients).
 
 ### Evidence and guides
 
@@ -216,16 +240,12 @@ Additional authenticated planning routes are listed in [Architecture](ARCHITECTU
 - Use one process and one attached SQLite disk. No distributed locking, PostgreSQL adapter, scheduled account cleanup or production-grade abuse protection is included. Limit traffic and review public token issuance and provider spending before opening wider access.
 - The labelled grammar handles selected English, Hinglish and Romanized Marathi requests. Ambiguous phrasing, unsupported allergens, multiple substitutions and subjective preferences may need clarification. Set medical restrictions in the profile. Metadata and dish-name checks cannot guarantee absence of cross-contact.
 - A 503 on health usually means missing data. A 401 means sign in again. A 404 on evaluation means check `ENABLE_EVAL`. If MCP rejects the host, verify `PUBLIC_HOST`. If chat fails while REST works, check that `PORT` matches the actual server and that loopback HTTP works.
-- Browser microphone permission, real provider calls, external desktop assistants, paid hosting and continuous uptime are unverified. The live URL and public repository must be verified separately.
+- Browser microphone permission, real provider calls, external desktop assistants, paid hosting and continuous uptime are unverified. A public source repository does not host the FastAPI service.
 
-## AI usage summary
+## AI usage log
 
-OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
+OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration and representative dish imagery. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
 
-### Private handoff and history check
+## Protecting private files
 
-The private ZIP is for local review only. Extract all files before launching. Publish only the Git-tracked tree, never the ZIP. Run `python -m scripts.check_history` to inspect every reachable Git blob for common credential formats, key files, local databases and private dataset paths. This is a pattern check with limited coverage. Inspect changes manually before pushing. A credential accidentally exposed elsewhere must still be rotated.
-
-### Private archive contents
-
-The private release includes `screenshots/` with development captures from isolated test identities and `history.bundle` with Git history. To reconstruct the repository independently, run `git clone history.bundle restored` from the extracted project directory and copy the three private JSON files into the restored data folder. The bundle does not contain the catalogue or built UI. The extracted working copy can run directly. Do not publish the whole archive. Only Git-tracked source belongs in version control.
+Keep the original ZIP, catalogue, local environment, review screenshots and databases outside version control. Run `python -m scripts.check_history` to inspect reachable Git objects for common credential patterns and sensitive file paths. Pattern checks cannot detect every possible secret. Review staged changes before pushing and rotate any exposed credentials.

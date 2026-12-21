@@ -40,8 +40,12 @@ These changes were made through the assistant's workspace tools. Human edits, in
 
 ## 2.0 planning update
 
-Codex inspected repository revision f483549 and the separately supplied catalogue. The pasted product brief informed the feature selection and documentation. It did not authorize external publication, purchases or submission. The implementation extends the same FastAPI, MCP, SQLite and React code. Codex added planning services, activity summaries, multilingual grammar, UI components, verification scripts and guides. The original 40-case scorer and original system tests remain in place.
+Codex inspected repository revision f483549 and the separately supplied catalogue. The product brief informed the feature selection and documentation. The implementation extends the same FastAPI, MCP, SQLite and React code. Codex added planning services, activity summaries, multilingual grammar, UI components, verification scripts and guides. The original 40-case scorer and original system tests remain in place.
 
 An image generation tool produced two 6-by-4 grids of representative Indian food illustrations in a photographic style. CSS selects the relevant tile for each dish family. Catalogue data alone determines prices, availability, ingredients and ratings. No visual is a verified restaurant photograph.
 
 The verification work included a baseline replay, backend and browser checks, the original official SDK path, review of generated screenshots and an additional local benchmark. No paid model requests or real orders were made. The app's optional Groq/Gemini code and the AI assistance used to develop the project are separate. The included metrics come from executions in the labelled deterministic mode. No human study or independent audit was performed.
+
+## Public source review
+
+Codex revised the public setup instructions, documented the passwordless reviewer login, checked feature claims against the recorded tests, and scanned Git history for common secret patterns. The public source excludes the organizer archive and local account data. The Docker verification used a temporary build-time CA mount as documented in [Deployment](DEPLOYMENT.md). The competition authorship declaration requires the entrant’s own assessment.

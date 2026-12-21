@@ -209,7 +209,7 @@ flowchart TD
   Container -->|Optional HTTPS| Provider["Model provider"]
 ```
 
-This is the planned topology. Only the single-process app and local persistence were exercised. The Docker build copies compiled assets and Python sources, excluding the private dataset. The startup script requires the two catalogue files. An attached volume is essential. A second replica would need shared storage, distributed turn coordination and a database with appropriate transaction semantics.
+The local single-process app and a Docker container were tested. The container used a read-only catalogue mount and passed the eight-tool SDK check. A public reverse proxy and persistent host volume remain unverified. The Docker build copies compiled assets and Python sources, excluding the private dataset. The startup script requires the two catalogue files. An attached volume is essential. A second replica would need shared storage, distributed turn coordination and a database with appropriate transaction semantics.
 
 SQLite keeps installation simple. A writer lock serializes writes across users and can limit throughput. JSON snapshots avoid historical price drift but complicate reporting. Short-lived stateless MCP sessions simplify bearer isolation and add handshakes. The grammar is predictable and limited. A real provider broadens interpretation and introduces latency, quota, privacy and failure risks. Production hardening should add rate limiting, storage retention, tested migrations, external monitoring, backup recovery and stronger browser token protection.
 
