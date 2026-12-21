@@ -37,3 +37,11 @@ These changes were made through the assistant's workspace tools. Human edits, in
 - All 40 original scenarios ran locally with the rule-based agent. The report records 34 passes, six failures and zero observed constraint violations. See [evaluation evidence](evals/report.md).
 - Live Groq or Gemini inference, model charges, model quality, microphone input, Windows execution, container runtime, external assistants, public deployment and sustained uptime have not been verified. Provider contract tests cannot establish live model performance.
 - The first development day cannot establish a five-day history. Do not backdate work or create empty commits for appearance.
+
+## 2.0 planning update
+
+Codex inspected repository revision f483549 and the separately supplied catalogue. The pasted product brief informed the feature selection and documentation. It did not authorize external publication, purchases or submission. The implementation extends the same FastAPI, MCP, SQLite and React code. Codex added planning services, activity summaries, multilingual grammar, UI components, verification scripts and guides. The original 40-case scorer and original system tests remain in place.
+
+An image generation tool produced two 6-by-4 grids of representative Indian food illustrations in a photographic style. CSS selects the relevant tile for each dish family. Catalogue data alone determines prices, availability, ingredients and ratings. No visual is a verified restaurant photograph.
+
+The verification work included a baseline replay, backend and browser checks, the original official SDK path, review of generated screenshots and an additional local benchmark. No paid model requests or real orders were made. The app's optional Groq/Gemini code and the AI assistance used to develop the project are separate. The included metrics come from executions in the labelled deterministic mode. No human study or independent audit was performed.

@@ -212,3 +212,70 @@ flowchart TD
 This is the planned topology. Only the single-process app and local persistence were exercised. The Docker build copies compiled assets and Python sources, excluding the private dataset. The startup script requires the two catalogue files. An attached volume is essential. A second replica would need shared storage, distributed turn coordination and a database with appropriate transaction semantics.
 
 SQLite keeps installation simple. A writer lock serializes writes across users and can limit throughput. JSON snapshots avoid historical price drift but complicate reporting. Short-lived stateless MCP sessions simplify bearer isolation and add handshakes. The grammar is predictable and limited. A real provider broadens interpretation and introduces latency, quota, privacy and failure risks. Production hardening should add rate limiting, storage retention, tested migrations, external monitoring, backup recovery and stronger browser token protection.
+
+
+## Planning and checkout in 2.0
+
+```mermaid
+flowchart LR
+  Web[React] -->|JWT| Planner[FastAPI planning routes]
+  Web --> Chat[Streaming chat]
+  Chat --> SDK[MCP client]
+  SDK --> MCP[8 tools]
+  External[Compatible assistant] --> MCP
+  MCP --> Commerce
+  Planner --> Discovery[Filter and rank]
+  Planner --> Plans[Search and proposals]
+  Plans --> DB[(SQLite)]
+  Discovery --> Rules[Profile and cart rules]
+  Plans --> Rules
+  Planner -->|Apply approved plan| Commerce
+  Commerce --> Rules
+  Commerce --> DB
+  MCP --> Trace[Per-user in-memory activity]
+```
+
+The external tool surface stays at eight. Extra operations run under `/api` with the same bearer dependency. Browser discovery and group planning call Python services directly. The **Genie activity** screen shows only dispatched MCP handlers, including external calls, in this worker. Each user has up to 80 events. The cache evicts old users at 1,000 entries. The handler timer covers validation inside the handler and its database transaction. Chat separately measures the client call. Request text, authentication data, confirmation IDs and addresses are omitted. The two-second polling dashboard loses events on restart.
+
+### Additive migration
+
+```mermaid
+erDiagram
+  USERS ||--o| TASTE : owns
+  USERS ||--o{ MEAL_PLANS : proposes
+  USERS ||--|| CARTS : edits
+  USERS ||--o{ ORDERS : places
+  TASTE {
+    string user_id PK,FK
+    json settings
+    json signals
+  }
+  MEAL_PLANS {
+    string id PK
+    string user_id FK
+    float created
+    integer version
+    string kind
+    json payload
+  }
+```
+
+- `taste` stores one lazily created row per account. Settings include cuisine, spice target, ranking priority and spending targets. Signals include favourite dish and restaurant IDs, four comparison slots, item feedback, eight recent queries, twenty recent views, thirty recent recommendation IDs and a learning cutoff. Reset clears feedback and sets the cutoff. Clearing chat and discovery history leaves orders, saved plans and favourites intact.
+- `meal_plans` has an indexed owner and an indexed creation timestamp. Payload holds the group session, private member inputs when applicable, proposed rows, budget, constraints and options. The most recent eight are listed. Apply expires after 900 seconds, while read access persists. There is no automated deletion job. There is no public sharing token. The saved cart version must match. A checked proposal never authorizes an order.
+- Existing JSON columns store deadline rules and per-dish member restrictions for a Squad cart. Assignment quantities are fixed. Removing a whole line is allowed. Replan after a reset to change the group. The public cart summary omits member data. Catalogue references inside JSON are logical and resolved by current ID at the service boundary.
+- On startup, SQLAlchemy creates missing tables with `create_all`. To migrate an existing offline database explicitly, back it up with SQLite’s backup API and run `python -m scripts.migrate` in the configured environment. It creates only missing planning tables. To roll back, restore the backup together with the previous source so that old code never handles a new restricted cart. The importer updates restaurant and dish rows by original ID.
+
+| Route under /api | Effect |
+|---|---|
+| POST /discover | Home, menu, Decide, alternatives, comparison and favourite modes. Absolute arrival uses Unix seconds. Returns explanations, counts and sample exclusions |
+| POST /pick | Combine filters with cart restrictions, then use commerce edit in the same transaction |
+| GET or PUT /taste | Owned settings and learned summary, or a full replacement of settings only |
+| POST /signals | Update favourites, feedback and comparison, or reset memory |
+| GET /wallet | Read simulated delivered spending by placement date in IST |
+| GET /activity | Read recent sanitized MCP executions |
+| POST /plans/fit or /plans/squad | Compute proposals, save on success, return a plan ID |
+| GET /plans/{plan_id} | Inspect an owned historical proposal |
+| POST /orders/{oid}/reorder | Calculate current prices, exclusions and ETA for an owned order |
+| POST /plans/{plan_id}/apply | Require approval and a zero-based option. Check version, budget, prices and safety, then atomically replace the cart |
+
+For active placements, `commerce.summary` checks current delivery estimates and each Squad member's rules on the selected dish. A preview binds current prices, rules, profile and quantities. A placement validates them again even when the preview itself has time left. SQLite serializes writers with BEGIN IMMEDIATE. Discovery that records history and plan computation also hold this lock, which limits parallel throughput.

@@ -1,142 +1,28 @@
+import { Proposal } from "./Planner";
+import { Fields, useApp, timeLabel } from "./Discover";
+import { Photo } from "./Photo";
 import { useState } from "react";
 import {
-  Clock,
   ShoppingBag,
   ShieldCheck,
   Trash2,
   Plus,
   Minus,
-  Search,
-  Star,
   Copy,
   CircleCheck,
-  Flame,
-  Soup,
-  IceCreamBowl,
-  Salad,
 } from "lucide-react";
 import { api, Cart, Dish, Order } from "./api";
-import { errorText } from "./Welcome";
 
 export type Edit = (dish: Dish, operation?: string, qty?: number) => void;
-export function Food({ dish: d, edit }: { dish: Dish; edit: Edit }) {
-  const Icon =
-    d.cuisine === "Desserts"
-      ? IceCreamBowl
-      : d.cuisine === "Healthy"
-        ? Salad
-        : Soup;
-  return (
-    <article className="food">
-      <div className="flex items-center gap-3">
-        <i>
-          <Icon size={24} />
-        </i>
-        <div className="grow">
-          <h3>{d.name}</h3>
-          <small>
-            {d.restaurant_name} · {d.cuisine}
-          </small>
-        </div>
-        <strong>₹{d.price}</strong>
-      </div>
-      <div className="meta">
-        <span>
-          <Star size={14} />
-          {d.rating}
-        </span>
-        <span>
-          <Clock size={14} />
-          {d.eta_minutes} min
-        </span>
-        <span>
-          <Flame size={14} />
-          {d.spice_level}/5
-        </span>
-        <span>
-          {d.veg_type} {d.jain_friendly ? "· Jain" : ""}
-        </span>
-      </div>
-      <div className="flex items-center gap-2 justify-between">
-        <small>
-          Allergens · {d.allergens.join(", ") || "None listed"}
-          {d.flagged_allergens.some((t) => !d.allergens.includes(t)) &&
-            " · Also flagged " +
-              d.flagged_allergens
-                .filter((t) => !d.allergens.includes(t))
-                .join(", ")}
-        </small>
-        <button className="chip chosen" onClick={() => edit(d)}>
-          <Plus size={15} />
-          Add
-        </button>
-      </div>
-    </article>
-  );
-}
-export function Explore({ edit }: { edit: Edit }) {
-  const [q, set] = useState(""),
-    [dishes, show] = useState<Dish[]>([]),
-    [message, note] = useState(
-      "Search for a dish, cuisine or restaurant, or browse everything.",
-    );
-  async function find() {
-    try {
-      note("Checking menus…");
-      const data = await api("restaurants");
-      const choices: Dish[] = data.restaurants
-        .flatMap((r: any) => r.dishes)
-        .filter((d: Dish) =>
-          [d.name, d.cuisine, d.restaurant_name]
-            .join(" ")
-            .toLowerCase()
-            .includes(q.trim().toLowerCase()),
-        );
-      show(choices);
-      note(
-        choices.length
-          ? choices.length + " matches · Open now"
-          : "No matching dishes. Try another search.",
-      );
-    } catch (e) {
-      note(errorText(e));
-    }
-  }
-  return (
-    <>
-      <h2>Explore restaurants</h2>
-      <form
-        className="searchbar"
-        onSubmit={(e) => {
-          e.preventDefault();
-          find();
-        }}
-      >
-        <input
-          aria-label="Search"
-          value={q}
-          placeholder="Dosa, Chinese, Chaat Hub…"
-          onChange={(e) => set(e.target.value)}
-        />
-        <button className="dark">
-          <Search size={16} />
-          {q ? "Search" : "Browse all"}
-        </button>
-      </form>
-      <p className="sub">{message}</p>
-      {dishes.map((d) => (
-        <Food key={d.id} dish={d} edit={edit} />
-      ))}
-    </>
-  );
-}
 export function Basket({
+  fit,
   cart: c,
   edit,
   reset,
   preview,
   disabled,
 }: {
+  fit: () => void;
   cart: Cart;
   edit: Edit;
   reset: () => void;
@@ -170,6 +56,7 @@ export function Basket({
       ) : (
         c.items.map((d) => (
           <div className="line" key={d.id}>
+            <Photo name={d.name} />
             <div className="flex justify-between gap-2">
               <b>{d.name}</b>
               <b>₹{d.subtotal}</b>
@@ -208,7 +95,36 @@ export function Basket({
           </div>
         ))
       )}
-      <div className="checks">
+      <div className={"checks " + (safe ? "" : "needs")}>
+        <b>Food Safety Guard</b>
+        <span>
+          {c.available ? "Restaurants available" : "Restaurant unavailable"} ·{" "}
+          {c.budget_ok ? "Budget OK" : "Over budget"}
+        </span>
+        {c.limits?.diet && c.limits.diet !== "nonveg" && (
+          <span>Active diet · {c.limits.diet}</span>
+        )}
+        {!!c.limits?.exclude_allergens?.length && (
+          <span>Excluding · {c.limits.exclude_allergens.join(", ")}</span>
+        )}
+        {c.limits?.max_eta_minutes && (
+          <span>ETA limit · {c.limits.max_eta_minutes} min</span>
+        )}
+        {c.limits?.deadline && (
+          <span>Estimated cutoff {timeLabel(c.limits.deadline)} IST</span>
+        )}
+        {c.items.map((d) => (
+          <small key={d.id}>
+            {d.id} · Declared {d.allergens?.join(", ") || "none listed"} · Extra
+            flags{" "}
+            {d.flagged_allergens
+              .filter((k) => !d.allergens?.includes(k))
+              .join(", ") || "none"}
+          </small>
+        ))}
+        {!c.constraints_ok && (
+          <span>Check delivery time, spice or group limits</span>
+        )}
         <span>
           <ShieldCheck size={17} />
           {c.diet_ok ? "Diet check passed" : "Diet conflict"}
@@ -240,6 +156,11 @@ export function Basket({
       >
         Preview order {c.total > 0 ? "· " + c.eta_minutes + " min" : ""}
       </button>
+      {c.items.length > 0 && !c.group_meal && (
+        <button className="chip mt-3" onClick={fit}>
+          Make It Fit
+        </button>
+      )}
       <small className="block text-center mt-3">
         Reset clears the cart and chat filters.
       </small>
@@ -253,6 +174,8 @@ export function Tracking({
   orders: Order[];
   cancel: (o: Order) => void;
 }) {
+  const { run } = useApp();
+  const [plan, set] = useState<Fields>();
   return (
     <>
       <h2>My orders</h2>
@@ -261,6 +184,13 @@ export function Tracking({
         <div className="empty">
           Your first confirmed order will appear here.
         </div>
+      )}
+      {plan && (
+        <Proposal
+          key={plan.plan_id}
+          plan={plan}
+          dismiss={() => set(undefined)}
+        />
       )}
       {orders.map((o) => (
         <article className="food" key={o.order_id}>
@@ -283,6 +213,18 @@ export function Tracking({
               </div>
             ))}
           </div>
+          {o.status === "DELIVERED" && (
+            <button
+              className="chip"
+              onClick={() =>
+                run(async () =>
+                  set(await api("orders/" + o.order_id + "/reorder", "POST")),
+                )
+              }
+            >
+              Review reorder
+            </button>
+          )}
           {o.can_cancel && (
             <button className="chip" onClick={() => cancel(o)}>
               Cancel order

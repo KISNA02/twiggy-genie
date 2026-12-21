@@ -101,3 +101,20 @@ class Conversation(Base):
     user_id = Column(String, ForeignKey("users.id"), primary_key=True)
     history = Column(JSON, default=list)
     state = Column(JSON, default=dict)
+
+
+class Taste(Base):
+    __tablename__ = "taste"
+    user_id = Column(String, ForeignKey("users.id"), primary_key=True)
+    settings = Column(JSON, nullable=False, default=dict)
+    signals = Column(JSON, nullable=False, default=dict)
+
+
+class MealPlan(Base):
+    __tablename__ = "meal_plans"
+    id = key()
+    user_id = owner()
+    created = Column(Float, index=True, nullable=False)
+    version = Column(Integer, nullable=False)
+    kind = Column(String, nullable=False)
+    payload = Column(JSON, nullable=False)

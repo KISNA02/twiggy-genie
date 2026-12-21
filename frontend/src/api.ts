@@ -19,6 +19,8 @@ export type Cart = {
   total: number;
   budget: number | null;
   budget_ok: boolean;
+  limits?: Record<string, any>;
+  group_meal?: boolean;
   allergen_ok: boolean;
   diet_ok: boolean;
   available: boolean;
@@ -50,6 +52,7 @@ export type ChatLine = {
   trace?: string[];
   dishes?: Dish[];
   approve?: boolean;
+  plan?: Record<string, any>;
 };
 export function headers() {
   return {

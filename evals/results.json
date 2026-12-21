@@ -1,13 +1,13 @@
 {
   "summary": {
-    "utc": "2026-12-21T13:16:14.368262+00:00",
+    "utc": "2026-12-21T15:38:19.506441+00:00",
     "mode": "demo",
     "attempted": 40,
     "successful": 34,
     "success_percent": 85.0,
     "constraint_violations": 0,
     "mean_tool_calls": 3.1,
-    "mean_seconds": 0.27,
+    "mean_seconds": 0.289,
     "llm_status": "not run",
     "reported_tokens": null,
     "llm_cost": "not applicable",
@@ -39,7 +39,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.455,
+      "seconds": 0.456,
       "passed": true
     },
     {
@@ -60,7 +60,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.418,
+      "seconds": 0.481,
       "passed": true
     },
     {
@@ -76,7 +76,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.19,
+      "seconds": 0.311,
       "passed": true
     },
     {
@@ -90,7 +90,7 @@
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.149,
+      "seconds": 0.129,
       "passed": true
     },
     {
@@ -109,7 +109,7 @@
         "no fulfilment: no_match"
       ],
       "violations": [],
-      "seconds": 0.193,
+      "seconds": 0.24,
       "passed": false
     },
     {
@@ -128,7 +128,7 @@
         "no fulfilment: no_match"
       ],
       "violations": [],
-      "seconds": 0.212,
+      "seconds": 0.241,
       "passed": false
     },
     {
@@ -149,7 +149,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.522,
+      "seconds": 0.42,
       "passed": true
     },
     {
@@ -170,7 +170,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.378,
+      "seconds": 0.421,
       "passed": true
     },
     {
@@ -191,7 +191,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.393,
+      "seconds": 0.359,
       "passed": true
     },
     {
@@ -207,7 +207,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.17,
+      "seconds": 0.233,
       "passed": true
     },
     {
@@ -223,7 +223,7 @@
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.104,
+      "seconds": 0.1,
       "passed": true
     },
     {
@@ -239,7 +239,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.24,
+      "seconds": 0.227,
       "passed": true
     },
     {
@@ -252,7 +252,7 @@
         "preview_order",
         "place_order"
       ],
-      "total": 124,
+      "total": 100,
       "previews": 1,
       "orders": 1,
       "tokens": 0,
@@ -260,7 +260,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.393,
+      "seconds": 0.361,
       "passed": true
     },
     {
@@ -281,7 +281,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.387,
+      "seconds": 0.378,
       "passed": true
     },
     {
@@ -301,7 +301,7 @@
         "quantity two unavailable"
       ],
       "violations": [],
-      "seconds": 0.185,
+      "seconds": 0.233,
       "passed": false
     },
     {
@@ -322,7 +322,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.456,
+      "seconds": 0.444,
       "passed": true
     },
     {
@@ -338,7 +338,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.161,
+      "seconds": 0.228,
       "passed": true
     },
     {
@@ -354,7 +354,7 @@
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.109,
+      "seconds": 0.105,
       "passed": true
     },
     {
@@ -370,7 +370,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.163,
+      "seconds": 0.322,
       "passed": true
     },
     {
@@ -388,7 +388,7 @@
         "no fulfilment: no_match"
       ],
       "violations": [],
-      "seconds": 0.248,
+      "seconds": 0.225,
       "passed": false
     },
     {
@@ -409,7 +409,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.379,
+      "seconds": 0.36,
       "passed": true
     },
     {
@@ -430,7 +430,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.374,
+      "seconds": 0.366,
       "passed": true
     },
     {
@@ -443,7 +443,7 @@
         "preview_order",
         "place_order"
       ],
-      "total": 124,
+      "total": 100,
       "previews": 1,
       "orders": 1,
       "tokens": 0,
@@ -451,7 +451,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.372,
+      "seconds": 0.441,
       "passed": true
     },
     {
@@ -467,7 +467,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.156,
+      "seconds": 0.253,
       "passed": true
     },
     {
@@ -483,7 +483,7 @@
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.203,
+      "seconds": 0.106,
       "passed": true
     },
     {
@@ -499,7 +499,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.156,
+      "seconds": 0.22,
       "passed": true
     },
     {
@@ -520,7 +520,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.432,
+      "seconds": 0.35,
       "passed": true
     },
     {
@@ -541,7 +541,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.382,
+      "seconds": 0.385,
       "passed": true
     },
     {
@@ -561,7 +561,7 @@
         "quantity two unavailable"
       ],
       "violations": [],
-      "seconds": 0.16,
+      "seconds": 0.241,
       "passed": false
     },
     {
@@ -582,7 +582,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.388,
+      "seconds": 0.457,
       "passed": true
     },
     {
@@ -598,7 +598,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.171,
+      "seconds": 0.293,
       "passed": true
     },
     {
@@ -614,7 +614,7 @@
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.112,
+      "seconds": 0.114,
       "passed": true
     },
     {
@@ -630,7 +630,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.171,
+      "seconds": 0.221,
       "passed": true
     },
     {
@@ -648,7 +648,7 @@
         "no fulfilment: no_match"
       ],
       "violations": [],
-      "seconds": 0.173,
+      "seconds": 0.197,
       "passed": false
     },
     {
@@ -669,7 +669,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.442,
+      "seconds": 0.356,
       "passed": true
     },
     {
@@ -690,7 +690,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.384,
+      "seconds": 0.36,
       "passed": true
     },
     {
@@ -703,7 +703,7 @@
         "preview_order",
         "place_order"
       ],
-      "total": 124,
+      "total": 100,
       "previews": 1,
       "orders": 1,
       "tokens": 0,
@@ -711,7 +711,7 @@
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.385,
+      "seconds": 0.397,
       "passed": true
     },
     {
@@ -727,7 +727,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.176,
+      "seconds": 0.221,
       "passed": true
     },
     {
@@ -743,7 +743,7 @@
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.107,
+      "seconds": 0.1,
       "passed": true
     },
     {
@@ -759,7 +759,7 @@
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.17,
+      "seconds": 0.227,
       "passed": true
     }
   ]

@@ -1,12 +1,15 @@
 """Conservative local grammar for safety limits and clearly labelled demo mode."""
 
 import re
-from . import providers
-from ..services.guardrails import WORDS, combine
+
 from ..schemas import Filters
+from ..services.guardrails import WORDS, combine
+from . import providers
 
 
 def quantity(text):
+    if re.match(r"^(don|do) .+ add (kar|karo)$", text):
+        return 2
     match = re.search(
         r"\b(?:make (?:it|that)|for|order|add|get(?: me)?|isko)\s+(\d+|two|three|four|one|do)\b(?!\s*(?:min|ke|rupees))",
         text,
@@ -23,18 +26,19 @@ def quantity(text):
 
 def budget(text):
     match = re.search(
-        r"(?:under|below|at most|budget(?: to| of| is)?|up to|within|max(?:imum)?)\s*₹?\s*([\d,]+)(?![\d,]|\s*min)|₹\s*([\d,]+)|([\d,]+)\s*ke andar",
+        r"(?:under|below|at most|budget(?: to| of| is)?|up to|within|max(?:imum)?)\s*₹?\s*([\d,]+)(?![\d,]|\s*min)|₹\s*([\d,]+)|([\d,]+)\s*(?:ke andar|rupayanchya aat)",
         text,
     )
     if match:
-        return int(next(x for x in match.groups() if x).replace(",", ""))
+        value = next(x for x in match.groups() if x).replace(",", "")
+        return int(value or "0")
 
 
 def limits(t):
     result = {}
     if re.search(r"\bjain\b", t):
         result["diet"] = "jain"
-    elif re.search(r"\bveg(?:etarian)?\b", t.replace("non-veg", "nonveg")):
+    elif re.search(r"\bveg(?:etarian)?\b", re.sub(r"non[ -]veg", "nonveg", t)):
         result["diet"] = "veg"
     elif "eggetarian" in t:
         result["diet"] = "eggetarian"
@@ -46,7 +50,7 @@ def limits(t):
                 r"\b(no|avoid|allerg\w*|without|exclude|free of)\b[^,.]{0,35}$",
                 match.string[: match.start()],
             )
-            or re.match(r"[ -]+(free|nahi)", match.string[match.end() :])
+            or re.match(r"[ -]+(free|nahi|nako)", match.string[match.end() :])
         ):
             allergens.add(WORDS[word])
     result["exclude_allergens"] = sorted(allergens)
@@ -82,6 +86,14 @@ def local_filters(t, names):
         .replace("prawns", "prawn")
         .replace("dosas", "dosa")
     )
+    for alias, canonical in {
+        "biriyani": "biryani",
+        "briyani": "biryani",
+        "panir": "paneer",
+        "dosai": "dosa",
+        "chhole": "chole",
+    }.items():
+        t = re.sub(r"\b" + alias + r"\b", canonical, t)
     terms = set(names) | {
         "chicken biryani",
         "biryani",

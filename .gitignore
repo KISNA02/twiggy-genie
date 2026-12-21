@@ -49,3 +49,6 @@ mcp.json
 *.har
 playwright-report/
 test-results/
+
+# Private review captures
+screenshots/

@@ -52,8 +52,8 @@ class Filters(Strict):
     min_price: int = Field(0, ge=0)
     max_price: int | None = Field(None, ge=0)
     min_rating: float = Field(0, ge=0, le=5)
-    min_spice_level: int = Field(1, ge=1, le=5)
-    max_spice_level: int = Field(5, ge=1, le=5)
+    min_spice_level: int = Field(0, ge=0, le=5)
+    max_spice_level: int = Field(5, ge=0, le=5)
     max_eta_minutes: int | None = Field(None, ge=1)
     open_only: bool = True
     limit: int = Field(20, ge=1, le=120)

@@ -1,0 +1,323 @@
+{
+  "utc": "2026-12-21T15:37:00.543676+00:00",
+  "http_ms": {
+    "discover": [
+      28.31,
+      21.75,
+      22.27,
+      22.24,
+      20.1,
+      21.62,
+      19.25,
+      19.83,
+      17.75,
+      19.2,
+      18.52,
+      19.96,
+      90.03,
+      18.27,
+      19.25,
+      18.97,
+      18.78,
+      19.2
+    ],
+    "plans/fit": [
+      24.77,
+      23.8,
+      22.09,
+      22.55
+    ],
+    "plans/squad": [
+      26.53,
+      132.82,
+      92.55
+    ]
+  },
+  "mean_ms": {
+    "discover": 24.18,
+    "plans/fit": 23.3,
+    "plans/squad": 83.97
+  },
+  "samples": [
+    {
+      "city": "Bengaluru",
+      "priority": "balanced",
+      "ids": [
+        "D2721",
+        "D2724",
+        "D2118"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Bengaluru",
+      "priority": "speed",
+      "ids": [
+        "D2707",
+        "D2724",
+        "D2118"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Bengaluru",
+      "priority": "ratings",
+      "ids": [
+        "D2721",
+        "D2724",
+        "D2118"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Delhi",
+      "priority": "balanced",
+      "ids": [
+        "D1702",
+        "D0523",
+        "D0662"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Delhi",
+      "priority": "speed",
+      "ids": [
+        "D1702",
+        "D0523",
+        "D0662"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Delhi",
+      "priority": "ratings",
+      "ids": [
+        "D0522",
+        "D0523",
+        "D0662"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Chennai",
+      "priority": "balanced",
+      "ids": [
+        "D2989",
+        "D3000",
+        "D0299"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Chennai",
+      "priority": "speed",
+      "ids": [
+        "D2988",
+        "D2989",
+        "D0299"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Chennai",
+      "priority": "ratings",
+      "ids": [
+        "D2989",
+        "D3000",
+        "D0299"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Pune",
+      "priority": "balanced",
+      "ids": [
+        "D1917",
+        "D0569",
+        "D2208"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Pune",
+      "priority": "speed",
+      "ids": [
+        "D1917",
+        "D0569",
+        "D2208"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Pune",
+      "priority": "ratings",
+      "ids": [
+        "D1917",
+        "D0569",
+        "D2208"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Hyderabad",
+      "priority": "balanced",
+      "ids": [
+        "D0827",
+        "D0848",
+        "D2484"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Hyderabad",
+      "priority": "speed",
+      "ids": [
+        "D2484",
+        "D0827",
+        "D2493"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Hyderabad",
+      "priority": "ratings",
+      "ids": [
+        "D0827",
+        "D0848",
+        "D2493"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Mumbai",
+      "priority": "balanced",
+      "ids": [
+        "D1238",
+        "D1250",
+        "D1538"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Mumbai",
+      "priority": "speed",
+      "ids": [
+        "D1238",
+        "D1250",
+        "D1538"
+      ],
+      "names": 3,
+      "on_time": 3
+    },
+    {
+      "city": "Mumbai",
+      "priority": "ratings",
+      "ids": [
+        "D1228",
+        "D1250",
+        "D1538"
+      ],
+      "names": 3,
+      "on_time": 3
+    }
+  ],
+  "eligible": 54,
+  "within_deadline": 54,
+  "unique_names": 54,
+  "checked_rows": 72,
+  "diet_violations": 0,
+  "allergen_violations": 0,
+  "plans": [
+    {
+      "input": {
+        "D2110": 1,
+        "D2118": 1
+      },
+      "limit": 550,
+      "total": 613,
+      "optimized": 544,
+      "saving": 69,
+      "examined": 54,
+      "feasible": 24
+    },
+    {
+      "input": {
+        "D0001": 2
+      },
+      "limit": 600,
+      "total": 686,
+      "optimized": 544,
+      "saving": 142,
+      "examined": 6,
+      "feasible": 3
+    },
+    {
+      "input": {
+        "D2111": 1,
+        "D2118": 2
+      },
+      "limit": 900,
+      "total": 953,
+      "optimized": 816,
+      "saving": 137,
+      "examined": 63,
+      "feasible": 51
+    },
+    {
+      "input": {
+        "D2110": 3
+      },
+      "limit": 850,
+      "total": 1023,
+      "optimized": 816,
+      "saving": 207,
+      "examined": 6,
+      "feasible": 2
+    }
+  ],
+  "mean_saving": 138.75,
+  "groups": [
+    {
+      "members": 2,
+      "cost": 216,
+      "mean_match": 72.5,
+      "feasible": 594,
+      "trimmed": false
+    },
+    {
+      "members": 4,
+      "cost": 432,
+      "mean_match": 72.5,
+      "feasible": 1812,
+      "trimmed": true
+    },
+    {
+      "members": 6,
+      "cost": 648,
+      "mean_match": 72.5,
+      "feasible": 1558,
+      "trimmed": true
+    }
+  ],
+  "reorder_checks_passed": 2,
+  "mcp_calls": 6,
+  "mcp_handler_mean_ms": 3.62,
+  "llm_tokens": null
+}

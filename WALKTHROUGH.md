@@ -13,7 +13,7 @@ A short interview introduction is “I’m presenting a conversational ordering 
 | `frontend/src/Welcome.tsx` | `Welcome`, `Account` | Renders the landing page and validated login, signup and profile forms. The demo button creates an isolated evaluation identity |
 | `frontend/src/api.ts` | `api`, `events` | Adds the tab's bearer token, checks HTTP responses and reassembles SSE messages even when a network chunk ends in the middle of an event |
 | `frontend/src/main.tsx` | `App`, `send`, `change`, `refresh` | Holds the current screen, chat and server-returned cart. Updates chat while events arrive. A separate listener watches active orders |
-| `frontend/src/Panels.tsx` | `Basket`, `Food`, `Tracking`, `Integration` | Shows prices, filters, quantity controls, history, cancellation and copyable MCP setup. The food illustration is decorative |
+| `frontend/src/Panels.tsx` | `Basket`, `Tracking`, `Integration` | Shows prices, filters, quantity controls, history, cancellation and copyable MCP setup. The food illustration is decorative |
 | `frontend/src/style.css` and `vite.config.ts` | Layout rules and development proxy | CSS and Tailwind handle the three-column and mobile layouts. Vite builds browser assets and proxies development requests |
 | `backend/app/config.py` | `CENTRES`, `TIMES`, `TTL` | Loads environment values and rejects invalid configuration before serving traffic |
 | `backend/app/models.py` | `User`, `Cart`, `Confirmation`, `Order` | Defines how Python objects map to database rows. Restaurant and Dish preserve organizer IDs |
@@ -129,3 +129,16 @@ The six evaluation failures remain in the reported score. A separate passing tes
 36. **What did AI contribute?** Codex generated and debugged substantial code, tests and documentation. An image tool supplied the illustration. Live model inference remains unverified.
 37. **What would you improve for a larger launch?** Shared transaction-safe storage, distributed turn coordination, traffic limits, secret rotation, retention controls and provider monitoring.
 38. **How would you prove the site is ready?** Verify the public URL in a fresh browser, run remote SDK tests, observe streaming, restart the hosted service, check saved state and monitor quotas through the required date.
+
+
+## Walk through a planning decision
+
+1. In a Bengaluru demo account choose **Genie Decide**. Set ₹300 and minimum spice 4. **Why this dish?** shows the component points. Changing the ranking priority changes relative weights. A hard conflict always removes the item first.
+2. Save a heart, select two dishes for comparison and open **Compare**. A matching price cell can be highlighted on both dishes. Select **Find similar** for an option you cannot use. Add only the replacement you want.
+3. In **Make It Fit**, load the dosa example and run the search. The data in `Planner.tsx` fills the initial form. The entire calculation lives in `services/plans.py`. Verify the ₹69 difference before applying. Checkout is a separate action.
+4. In **Genie Squad**, make one member Jain and another vegetarian. The group budget is a hard cap. Try a small cap to see a failure, then a feasible cap. Check both individual amounts and the equal split. Equal contributions can exceed personal limits and are flagged. No funds move.
+5. To test delivery, set an IST cutoff in **Eat Before**. For a short test set a deadline that has already passed. No dish can qualify. The simulation's one-minute lifecycle is independent of travel estimates.
+6. For an external client, follow the README token and header instructions. Use **Genie activity** to compare the handler events with the trace shown in chat. Wallet spending appears only after delivery.
+7. Read `frontend/src/Discover.tsx`, `Planner.tsx`, `Insights.tsx`, `backend/app/planning.py`, `services/discovery.py` and `services/plans.py` in that order to follow one interaction across the application.
+
+For more practice, see [50 advanced interview questions](INTERVIEW.md).

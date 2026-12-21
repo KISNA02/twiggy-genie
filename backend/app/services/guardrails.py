@@ -1,4 +1,5 @@
 import re
+import time
 from math import radians, sin, cos, asin, sqrt, ceil
 from ..config import CENTRES, SPEED
 
@@ -100,4 +101,26 @@ def combine(a, b):
         values = [v for v in (a.get(k), b.get(k)) if v is not None]
         if values:
             result[k] = f(values)
+    deadlines = [v for v in (a.get("deadline"), b.get("deadline")) if v is not None]
+    if deadlines:
+        result["deadline"] = min(deadlines)
+    if "assigned" in a:
+        result["assigned"] = a["assigned"]
     return result
+
+
+def on_time(minutes, rule):
+    return minutes <= rule.get("max_eta_minutes", 99999) and (
+        "deadline" not in rule or time.time() + minutes * 60 <= rule["deadline"]
+    )
+
+
+def line_ok(d, qty, rule, u):
+    # Individual meal assignments are immutable until explicitly removed.
+    group = rule.get("assigned", {}).get(d.id)
+    if not group:
+        return True
+    return qty == len(group) and all(
+        all(checks(d, u, member).values()) and d.price <= member["limit"]
+        for member in group
+    )

@@ -2,7 +2,7 @@ import time
 from sqlalchemy import select, update
 from ..models import Restaurant, Dish, Cart, Confirmation, Order, User
 from ..config import TTL, TIMES
-from .guardrails import require, checks, travel, flags, combine
+from .guardrails import require, checks, travel, flags, combine, on_time, line_ok
 from .simulator import status, iso
 
 
@@ -48,6 +48,7 @@ def dish_info(d, r, u):
         "available": r.is_open and r.city == u.city,
         "distance_km": km,
         "eta_minutes": d.prep_minutes + mins,
+        "metadata_complete": flags(d) is not None,
         "flagged_allergens": sorted(flags(d) or []),
     }
 
@@ -87,7 +88,7 @@ def search(db, u, f, restaurant_id=None):
         if not all(checks(d, u, restrictions).values()):
             continue
         info = dish_info(d, r, u)
-        if info["eta_minutes"] > restrictions.get("max_eta_minutes", 99999):
+        if not on_time(info["eta_minutes"], restrictions):
             continue
         if r.id not in groups:
             if len(groups) >= f.limit:
@@ -124,9 +125,9 @@ def summary(db, u, c):
                 "quantity": qty,
                 "unit_price": d.price,
                 "subtotal": qty * d.price,
-                "constraints_ok": info["eta_minutes"]
-                <= rule.get("max_eta_minutes", 99999)
-                and rule.get("min_spice_level", 1)
+                "constraints_ok": on_time(info["eta_minutes"], rule)
+                and line_ok(d, qty, rule, u)
+                and rule.get("min_spice_level", 0)
                 <= d.spice_level
                 <= rule.get("max_spice_level", 5),
             }
@@ -135,6 +136,8 @@ def summary(db, u, c):
     budget = c.request_budget if c.request_budget is not None else u.budget
     return {
         "cart_id": c.id,
+        "limits": {k: v for k, v in c.restrictions.items() if k != "assigned"},
+        "group_meal": bool(c.restrictions.get("assigned")),
         "version": c.version,
         "items": items,
         "total": total,
@@ -167,7 +170,7 @@ def validate(s):
     require(
         s["constraints_ok"],
         "constraints",
-        "This would break the delivery or spice limit.",
+        "Check the deadline, spice level or group assignment. Replan group quantities in Squad.",
     )
     extra = (
         " Two confirmations would also be required." if s["high_value_required"] else ""
@@ -182,6 +185,12 @@ def validate(s):
 def edit(db, u, e):
     c = cart(db, u)
     items = c.items.copy()
+    if c.restrictions.get("assigned"):
+        require(
+            e.operation == "remove",
+            "group_locked",
+            "To change a Squad meal, replan or reset your cart.",
+        )
     if e.operation == "remove":
         require(e.dish_id in items, "missing", "Item is not in your cart.")
         del items[e.dish_id]
@@ -294,3 +303,28 @@ def place(db, u, request):
     reset(db, c)
     db.flush()
     return status(order)
+
+
+def apply_plan(db, u, rows, budget, rules):
+    c = cart(db, u)
+    active = c.request_budget or u.budget
+    require(
+        not active or (budget is not None and budget <= active),
+        "budget",
+        "This plan exceeds your active limit.",
+    )
+    items = {}
+    for row in rows:
+        d = db.get(Dish, row["id"])
+        require(
+            d and d.price == row["price"], "changed", "Prices changed. Replan.", 409
+        )
+        items[d.id] = items.get(d.id, 0) + row["quantity"]
+        require(1 <= items[d.id] <= 100, "quantity", "Maximum quantity is 100.")
+    c.items = items
+    c.request_budget = budget
+    c.restrictions = rules
+    invalidate(db, c)
+    result = summary(db, u, c)
+    validate(result)
+    return result

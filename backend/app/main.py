@@ -1,3 +1,4 @@
+from .planning import router
 import asyncio
 import json
 from contextlib import asynccontextmanager
@@ -36,6 +37,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
+app.include_router(router)
 UID = Annotated[str, Depends(auth.uid)]
 
 
@@ -114,6 +116,8 @@ def update_profile(uid: UID, body: dict):
             setattr(u, k, v)
         u.revision += 1
         c = shop.cart(db, u)
+        if "budget" in body and c.request_budget and u.budget:
+            c.request_budget = min(c.request_budget, u.budget)
         shop.invalidate(db, c)
         db.get(Conversation, uid).state = {}
         return auth.profile(u)

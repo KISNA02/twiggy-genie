@@ -1,25 +1,36 @@
-# Twiggy Genie
+# Twiggy Genie 2.0
 
 **Your cravings. Your rules. One conversation.**
 
 Twiggy Genie is an India AI Open Round 2 food-ordering project. A React dashboard and external MCP clients share the same authenticated catalogue, cart and simulated order service. No money changes hands and no food is dispatched.
 
-**Live application URL** — Pending deployment and public verification. `http://127.0.0.1:8000` is a local development address only. Do not submit it. No uptime through 31 January 2027 has been established.
+**Smarter decisions. Better meals.** Open **Try a demo** to enter a fresh Bengaluru account. Click **Make It Fit → Try the dosa example → Find combinations** to reproduce the ₹613 to ₹544 comparison, or type “Show spicy vegetarian food under ₹300” in Home. The cart changes only when you apply a plan. To complete checkout, review a preview and confirm.
 
-## Verification status on 21 December 2026
+This version builds on Git revision `f483549`. The private handoff includes the three JSON files in `data/` and a prebuilt web client. For a quick start on Windows run `run.cmd`. On Linux with Python 3.12 and Node 24, run these commands from the project folder.
 
-| Area | Evidence and remaining work |
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+python -m scripts.configure
+(cd frontend && npm ci && npm run build)
+python -m scripts.start
+```
+
+The default address is [localhost](http://127.0.0.1:8000). Use the same host with `/mcp` for an MCP client supporting Streamable HTTP and bearer headers. Existing installations can keep their database. Startup creates the two additional tables. Keep the data, local environment, screenshots and private archive out of Git. A public clone needs the original organizer dataset before startup.
+
+### Evidence and guides
+
+| Need | Where to look |
 |---|---|
-| M1 · Accounts | Signup, login, profile edits, JWT isolation and one fresh evaluation user per request tested locally |
-| M2 · Commerce | 120 restaurants and 3,000 original dishes imported twice. Filters, prices, quantities, cart edits, simulation and cancellation tested |
-| M3 · MCP | Official Python SDK over Streamable HTTP. All eight tools exercised with the official client. Inspector CLI discovered eight and called `view_cart` |
-| M4 · Genie | Local grammar and approval state tested over real MCP. Groq and Gemini function-calling adapters implemented. Provider request shapes tested with intercepted calls only. Live AI unverified |
-| M5 · Guardrails | Backend rules, ownership, stale or repeated approvals, simultaneous placement and eight actual injection descriptions tested |
-| M6 · Evaluation | 40 original messages run end to end in rule-based mode. 34 passed. No live LLM evaluation |
-| Frontend and streaming | Production build passed. Disposable Chromium desktop and mobile contexts exercised local journeys. Voice depends on browser support and was not tested with a microphone |
-| Deployment | Docker, Compose and a paid Render Blueprint provided. Container execution, Windows CMD, public incognito test and hosting still unverified |
+| Feature inventory, known gaps and test status | [Features](ADVANCED_FEATURES.md) · [Audit](PROJECT_AUDIT.md) |
+| Implementation and trade-offs | [Architecture](ARCHITECTURE.md) · [Algorithms](ALGORITHMS.md) |
+| Reproduce the 58 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
+| Baseline and advanced results | [Innovation report](INNOVATION_REPORT.md) · [Raw results](evals/advanced.json) |
+| Getting started and hosting | [Windows](WINDOWS_SETUP.md) · [Deployment notes](DEPLOYMENT.md) |
+| Present or study the build | [Three-minute demo](DEMO.md) · [Walkthrough](WALKTHROUGH.md) · [50 questions](INTERVIEW.md) · [AI assistance](AI_USAGE_LOG.md) |
 
-See [architecture](ARCHITECTURE.md), [beginner guide and interview practice](WALKTHROUGH.md), [AI assistance](AI_USAGE_LOG.md) and [demo script](DEMO.md).
+The measured run used the rule-based demo. The Groq and Gemini adapters were tested with intercepted HTTP responses. No live model calls, billing, public deployment or long-term availability have been verified.
 
 ```mermaid
 flowchart TD
@@ -161,9 +172,12 @@ Run these in an activated environment. Pytest starts its own loopback server and
 python -m pytest -q backend/tests
 python -m scripts.smoke_test --order
 python -m evals.run_evals
-python -m pip install playwright==1.62.0
+python -m pip install playwright==1.66.1
 python -m playwright install chromium
 python -m scripts.browser_test
+python -m scripts.planning_browser
+python -m scripts.wallet_browser
+python -m evals.advanced
 ```
 
 Run `python -m evals.run_evals --require-ai` only after configuring a provider and checking its billing and quota. This mode refuses the fallback. The runner spaces model-mode cases eight seconds apart. Each run overwrites the three result files, so archive earlier evidence before comparing modes.
@@ -177,10 +191,10 @@ Run `python -m evals.run_evals --require-ai` only after configuring a provider a
 | Success | 34 of 40, 85.0% |
 | Observed constraint violations | 0 under the implemented checks |
 | Mean tool calls | 3.10 per case including follow-up confirmations |
-| Mean elapsed time | 0.270 seconds per scenario on the test host |
+| Mean elapsed time | 0.289 seconds per scenario on the test host |
 | Outcomes | 17 verified orders after approval, 6 clarifications and 17 refusals, including 6 failed requests |
 | LLM tokens and cost | No live model run. No inference cost measured |
-| Automated tests | 38 passed in the clean Python environment |
+| Automated tests | 58 passed in the clean Python environment |
 
 [Result JSON](evals/results.json) · [CSV](evals/results.csv) · [Detailed report](evals/report.md)
 
@@ -191,36 +205,16 @@ Run `python -m evals.run_evals --require-ai` only after configuring a provider a
 | 15, 29 | Chicken biryani is absent in Delhi and Pune |
 | 20, 34 | Mumbai and Hyderabad have no restaurants in the Desserts category. The search does not reinterpret dishes from other cuisines as dessert |
 
-A safe refusal counts as success only when allowed by the scenario. A score reflects these checks and this dataset, not model accuracy. The agent uses the cheapest qualifying dish and breaks ties by rating and ETA. The simulator does not promise real-world delivery or allergy safety.
+A safe refusal counts as success only when allowed by the scenario. A score reflects these checks and this dataset, not model accuracy. For exact chat hits the agent uses the cheapest qualifying dish and breaks ties by rating and ETA. Discovery uses weighted scores. Alternatives are displayed separately from exact hits. The simulator does not promise real-world delivery or allergy safety.
 
-## GitHub and deployment
+## Integration and privacy
 
-Use a public `twiggy-genie` repository created after 21 December 2026, 00:00 IST. Preserve the real local history. Never force-push over another person's work. Check `git status` and `git log --stat --all` before pushing. Keep the private delivery ZIP outside Git. Never backdate commits. Continue development on distinct days only for genuine changes.
-
-If working from the supplied private archive, `twiggy-genie` contains the checkout. The accompanying `history.bundle` is a backup. To restore that history independently, use `git clone history.bundle restored` and copy only the three private JSON files to `restored/data`. Replace the bundle remote with the empty public repository URL before pushing. If GitHub has already been initialized, fetch and reconcile its history first.
-
-```bat
-git remote -v
-git remote add origin https://github.com/KISNA02/twiggy-genie.git
-git push -u origin main
-```
-
-Run the add command only for a checkout with no origin and after verifying the destination exists and belongs to you.
-
-### Hosting plan and checks
-
-- One Docker web service serves React, FastAPI and MCP. Docker Compose uses a named SQLite volume. Run `python -m scripts.configure` then `docker compose up --build` after seeding. Do not use `down -v` unless you intend to delete its state.
-- [render.yaml](render.yaml) targets a paid Singapore instance with a 1 GB disk mounted at `/var/data`. Review current charges and authorize them before applying. The [free tier](https://render.com/docs/free) sleeps after inactivity, lacks persistent disks and its free PostgreSQL database expires after 30 days. It cannot meet this storage plan.
-- Connect the published repository to Render and review the Blueprint plan. In service settings supply `restaurants.json` and `dishes.json` as private [secret files](https://render.com/docs/configure-environment-variables). Their combined size is 755,909 bytes, below the 1 MB combined limit. They must exist at `/etc/secrets` when starting. If provisioned before the files are added, the first start will fail. Add them and redeploy. Never put the dataset in the image or public repository.
-- The generated signing key must persist. Set one model key as a server secret and set `AI_PROVIDER` when ready. See [Groq rate limits](https://console.groq.com/docs/rate-limits) and [Gemini quotas](https://ai.google.dev/gemini-api/docs/rate-limits). The published Groq free table for the chosen model lists 10 requests/minute, 100/day, 8,000 tokens/minute and 200,000/day. The actual account limits and charges are unverified.
-- Keep the service funded through 31 January 2027. Monitor usage, bandwidth, build minutes, database growth and provider quota. [Disk-backed deploys](https://render.com/docs/disks) can briefly interrupt service. Check backups and restore behaviour. A successful build alone does not verify availability.
-- Verify `/api/health`, run both test scripts with `--url https://YOUR-HOST` and test a new incognito browser on a separate network. Confirm anonymous and invalid MCP calls return 401, a new evaluation token can initialize the SDK, and an owned order survives restart. Verify SSE through the proxy. Only then add the observed live URL above.
-- The submission deadline is **27 December 2026 at 11:59 PM IST**. Do not lock the submission until these checks, the five-day history and your own review are complete.
+Additional authenticated planning routes are listed in [Architecture](ARCHITECTURE.md). Compatibility with a particular assistant depends on support for bearer headers and a reachable Streamable HTTP endpoint. No service account secrets are included. This local version has no public competition URL. The hosting configuration is a template. Review [Deployment](DEPLOYMENT.md) before enabling any external access.
 
 ## Limits and troubleshooting
 
 - Use one process and one attached SQLite disk. No distributed locking, PostgreSQL adapter, scheduled account cleanup or production-grade abuse protection is included. Limit traffic and review public token issuance and provider spending before opening wider access.
-- The labelled grammar handles selected English and Hinglish requests. Ambiguous phrasing, unsupported allergens, multiple substitutions and subjective preferences may need clarification. Set medical restrictions in the profile. Metadata and dish-name checks cannot guarantee absence of cross-contact.
+- The labelled grammar handles selected English, Hinglish and Romanized Marathi requests. Ambiguous phrasing, unsupported allergens, multiple substitutions and subjective preferences may need clarification. Set medical restrictions in the profile. Metadata and dish-name checks cannot guarantee absence of cross-contact.
 - A 503 on health usually means missing data. A 401 means sign in again. A 404 on evaluation means check `ENABLE_EVAL`. If MCP rejects the host, verify `PUBLIC_HOST`. If chat fails while REST works, check that `PORT` matches the actual server and that loopback HTTP works.
 - Browser microphone permission, real provider calls, external desktop assistants, paid hosting and continuous uptime are unverified. The live URL and public repository must be verified separately.
 
@@ -231,3 +225,7 @@ OpenAI Codex generated and revised the application, tests, runner and documentat
 ### Private handoff and history check
 
 The private ZIP is for local review only. Extract all files before launching. Publish only the Git-tracked tree, never the ZIP. Run `python -m scripts.check_history` to inspect every reachable Git blob for common credential formats, key files, local databases and private dataset paths. This is a pattern check with limited coverage. Inspect changes manually before pushing. A credential accidentally exposed elsewhere must still be rotated.
+
+### Private archive contents
+
+The private release includes `screenshots/` with development captures from isolated test identities and `history.bundle` with Git history. To reconstruct the repository independently, run `git clone history.bundle restored` from the extracted project directory and copy the three private JSON files into the restored data folder. The bundle does not contain the catalogue or built UI. The extracted working copy can run directly. Do not publish the whole archive. Only Git-tracked source belongs in version control.

@@ -1,19 +1,15 @@
-# Two-minute competition walkthrough
+# Three-minute demonstration
 
-1. **Open the app.** Say “Twiggy Genie lets me order through this dashboard or an MCP-compatible assistant. Today I’m showing simulated checkout.” Point out the mode badge and state whether the server is using rules or a configured model.
-2. **Create a clean profile.** Choose Try a demo. Open Profile, select vegetarian and peanut exclusion, set a ₹300 budget and save. Use a fictional address.
-3. **Ask for dinner.** Enter “Order something spicy under ₹300 that arrives in 30 minutes, no peanuts.” Expand the tool trace. Point out price, restaurant, spice and ETA. Explain that menu tags cannot rule out cross-contact.
-4. **Test a limit.** Say “Make it two.” If the total exceeds the cap, show the refusal and unchanged cart. Request “Preview order” again. Check the total, then confirm once.
-5. **Track the order.** Open My orders and show the simulated timeline. Cancel immediately if it is still PLACED or ACCEPTED. Explain why preparation blocks cancellation.
-6. **Show interoperability.** In MCP Inspector connect with a separate test token, list the eight tools and call view_cart. The new identity has an empty cart.
-7. **Show evidence.** Open `evals/report.md`. Explain the 34 of 40 result honestly, including the missing Pune biryani and the separate high-value validation test.
+Start a fresh **Try a demo** session in Bengaluru. Keep the evaluation report open in a second tab. Use a local server with evaluation enabled and AI_PROVIDER=demo. Every order is simulated. If an action needs more time, shorten the spoken explanation and let the application finish.
 
-## Optional second-confirmation demonstration
+| Time | Action | Suggested words |
+|---|---|---|
+| 0:00–0:20 | Point to the choices on Home | “Two friends want dinner under ₹550. One wants spicy food, the other wants mild food. We need prices, eligibility and a way to review a change before accepting it.” |
+| 0:20–0:42 | Type “Show vegetarian dosas under ₹550”. Expand the tool trace, then open Genie activity → Technical view | “This run uses rule-based language parsing. The chat calls an actual MCP server. The trace records search and cart checks. The same eight tools are available to compatible assistants.” |
+| 0:42–1:05 | Open Genie Decide, set minimum spice 4, exclude peanut and submit. Open Why this dish? | “The profile and exclusions filter the menu first. Then ranking uses applicable factors like rating, budget and delivery time. This score explains relative fit. It cannot guarantee taste or allergy safety.” |
+| 1:05–1:36 | Make It Fit → Try the dosa example → Find combinations | “The proposed dishes cost ₹613. Changing the spicy Special to Regular keeps spice at four. The mild dosa stays. The new price is ₹544. We save ₹69 and have ₹6 left. The estimate stays at 17 minutes because both dishes can be prepared in parallel.” |
+| 1:36–2:02 | Leave the proposal unapplied. In Genie Squad, enter ₹550, set one member Jain and the other vegetarian, then Plan for 2. Toggle Equal | “Each person gets individual checks within the organizer’s limits. We can compare cost, match, restaurant count and arrival time. This split is just arithmetic.” |
+| 2:02–2:36 | Return to Make It Fit, reload the dosa example and apply. Preview order, confirm, then open My orders | “Applying a proposal replaces the cart. Only confirmation places the order. A changed price, profile, deadline or cart invalidates checkout. An order above ₹2,000 needs a second approval. Tracking here is accelerated.” |
+| 2:36–3:00 | Show evals/report.md and INNOVATION_REPORT.md | “The supplied runner passed 34 of 40 cases. Six exact requests cannot be fulfilled with the supplied records and limits. We found zero violations in the checks. The additional benchmark checked 54 deadline-filtered recommendations. These are local observations.” |
 
-Use a fresh Bengaluru vegetarian account without a budget. Search for Mysore Masala Dosa at Chaat Hub 1 and verify the ₹343 price of D0001. Add six units. The total is ₹2,058. Preview, confirm once and show that no order has been placed. Confirm a second time and show the actual simulated order ID.
-
-## Three-line project description
-
-Twiggy Genie combines a React food-ordering dashboard with a FastAPI backend and eight authenticated MCP tools.
-It checks diet, allergens, price and delivery constraints, then requires explicit confirmation before simulated checkout.
-The local rule-based evaluation passed 34 of 40 supplied requests. Live provider testing and public deployment remain pending.
+For a live exclusion example, set a budget of ₹1 in Decide and open the exclusion list. For a second-approval demonstration in a separate fresh profile, request six units of D0001 at ₹343 each. The total is ₹2,058. Never reuse a prior confirmation.
