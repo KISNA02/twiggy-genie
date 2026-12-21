@@ -1,0 +1,27 @@
+# Paid configuration. Review pricing before creating resources.
+# Add restaurants.json and dishes.json as private secret files at runtime.
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: 0.5c-512mb
+    healthCheckPath: /api/health
+    disk:
+      name: twiggy-state
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: ENABLE_EVAL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////var/data/twiggy.db
+      - key: DATA_DIR
+        value: /etc/secrets
+      - key: AI_PROVIDER
+        value: demo

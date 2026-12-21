@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    environment:
+      APP_ENV: production
+      JWT_SECRET: ${JWT_SECRET:?Run python -m scripts.configure first}
+      ENABLE_EVAL: ${ENABLE_EVAL:-false}
+      DATA_DIR: /catalogue
+      DATABASE_URL: sqlite:////state/twiggy.db
+      PORT: 8000
+      AI_PROVIDER: ${AI_PROVIDER:-demo}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PUBLIC_HOST: ${PUBLIC_HOST:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/catalogue:ro
+      - state:/state
+volumes:
+  state:

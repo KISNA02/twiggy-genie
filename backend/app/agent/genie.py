@@ -1,0 +1,381 @@
+import asyncio
+import re
+import time
+from contextlib import suppress
+from sqlalchemy import select
+from .. import config
+from ..database import transaction
+from ..models import Conversation, Order, Dish
+from ..services import commerce as shop
+from ..services.guardrails import Problem, combine, require
+from .client import connect
+from .language import quantity, limits, budget, filters
+from .providers import mode
+
+# Striped locks bound memory and serialize turns for a given user in one worker.
+locks = [asyncio.Lock() for _ in range(128)]
+YES = {
+    "yes",
+    "yes confirm",
+    "yes place order",
+    "confirm",
+    "confirm order",
+    "place order",
+    "haan",
+    "haan confirm",
+    "confirm again",
+}
+
+
+class Turn:
+    def __init__(self, uid, message, send, received):
+        self.received = received
+        self.uid, self.message, self.send = uid, message, send
+        self.text = re.sub(
+            r"\s+", " ", message.lower().strip().strip("!?.").replace(", ", " ")
+        )
+        self.count = 0
+        with transaction() as db:
+            self.state = db.get(Conversation, uid).state.copy()
+            self.latest = db.scalar(
+                select(Order.id)
+                .where(Order.user_id == uid)
+                .order_by(Order.created.desc())
+            )
+
+    async def call(self, name, **args):
+        self.count += 1
+        require(
+            self.count <= 8,
+            "limit",
+            "Too many tool calls. Please try a shorter request.",
+        )
+        self.send("tool_started", {"tool": name})
+        result = await self.session.call_tool(name, args)
+        data = result.structuredContent or {}
+        if result.isError or not data.get("ok"):
+            err = data.get(
+                "error",
+                {
+                    "code": "arguments",
+                    "message": "Please check your quantities and filters.",
+                },
+            )
+            self.send("tool_error", {"tool": name, **err})
+            raise Problem(err["code"], err["message"])
+        self.send("tool_completed", {"tool": name})
+        if name in ("add_to_cart", "view_cart"):
+            self.send("cart", data)
+        return data
+
+    def constrain(self, extra, cap, approved=False):
+        with transaction(True) as db:
+            u = shop.user(db, self.uid)
+            c = shop.cart(db, u)
+            rule = combine(c.restrictions, extra)
+            if cap is not None:
+                require(
+                    0 < cap <= 1000000, "budget", "Please specify a positive budget."
+                )
+                current = c.request_budget if c.request_budget is not None else u.budget
+                require(
+                    approved or current is None or cap <= current,
+                    "budget",
+                    f"Your active limit is ₹{current}. Say ‘change budget to {cap}’ to approve the increase.",
+                )
+            if rule != c.restrictions or (cap is not None and cap != c.request_budget):
+                c.restrictions = rule
+                if cap is not None:
+                    c.request_budget = cap
+                shop.invalidate(db, c)
+            return c.request_budget if c.request_budget is not None else u.budget
+
+    async def preview(self):
+        cart = await self.call("view_cart")
+        if not cart["items"]:
+            return "Your cart is empty. What would you like to eat?"
+        p = await self.call("preview_order")
+        self.state["pending"] = {
+            k: p[k]
+            for k in (
+                "confirmation_id",
+                "high_value_required",
+                "total",
+                "version",
+                "expires_at",
+            )
+        }
+        self.send(
+            "confirmation_required",
+            {k: v for k, v in p.items() if k != "confirmation_id"},
+        )
+        items = ", ".join(
+            f"{i['quantity']} × {i['name']} (₹{i['subtotal']})" for i in p["items"]
+        )
+        extra = " This needs two confirmations." if p["high_value_required"] else ""
+        return f"{items}. Total ₹{p['total']} · {p['eta_minutes']} min to {p['address']}.{extra} Reply “Yes, confirm” to continue."
+
+    async def run(self):
+        t = self.text
+        pending = self.state.pop("pending", None)
+        if t in YES:
+            if not pending or self.received <= pending.get("shown", 0):
+                return "There’s no active preview. Would you like to preview your cart?"
+            if pending["high_value_required"] and not pending.get("first"):
+                current = await self.call("view_cart")
+                require(
+                    current["version"] == pending["version"],
+                    "changed",
+                    "Your cart changed. Preview again.",
+                )
+                self.state["pending"] = pending | {"first": True}
+                self.send(
+                    "confirmation_required", {"second": True, "total": pending["total"]}
+                )
+                return f"Your total is ₹{pending['total']}, above ₹2,000. Please confirm again to place the order."
+            order = await self.call(
+                "place_order",
+                confirmation_id=pending["confirmation_id"],
+                high_value_ack=pending.get("first", False),
+            )
+            self.state = {}
+            self.send("order_placed", order)
+            return f"Order {order['order_id']} placed for ₹{order['total']}. Estimated delivery in {order['eta_minutes']} minutes. Tracking is simulated."
+        if t in ("no", "stop", "never mind", "cancel", "no thanks"):
+            return "I stopped checkout. Your cart has not been cleared."
+        if re.fullmatch(
+            r"(?:please )?(track|cancel)(?: my| the)? order(?: please)?|mera order track karo",
+            t,
+        ):
+            if not self.latest:
+                return "You have no orders yet."
+            order = await self.call(
+                "cancel_order"
+                if t.startswith(("cancel", "please cancel"))
+                else "track_order",
+                order_id=self.latest,
+            )
+            self.send("order_status", order)
+            return f"Order {self.latest} · {order['status'].replace('_', ' ')} · ₹{order['total']}."
+        if t in (
+            "preview",
+            "preview order",
+            "checkout",
+            "order food",
+            "place my order",
+            "order",
+            "order now",
+        ):
+            return await self.preview()
+        if re.search(r"\b(show|view|check|what.*in)\b.*cart|^cart$", t):
+            c = await self.call("view_cart")
+            return (
+                ", ".join(f"{d['quantity']} × {d['name']}" for d in c["items"])
+                or "Your cart is empty"
+            ) + f" · ₹{c['total']}."
+        if (
+            re.search(r"\b(allerg\w*|intoleran\w*)\b", t)
+            and not limits(t)["exclude_allergens"]
+        ):
+            return "Which supported allergen should I exclude? I can’t check an unknown allergy."
+        cap = budget(t)
+        approved = bool(
+            re.fullmatch(r"(?:change|set|raise) (?:my )?budget to ₹?[\d,]+", t)
+        )
+        if approved:
+            self.constrain({}, cap, True)
+            return f"Cart budget set to ₹{cap}. What would you like to order?"
+        qty = quantity(t)
+        swap = "swap" in t or "replace" in t
+        edit = re.match(
+            r"(make it|make that|isko|remove|delete|add (?:it|that|the first))\b", t
+        )
+        if swap and "less spicy" in t:
+            # An explicit spice change may replace an earlier minimum.
+            with transaction(True) as db:
+                c = shop.cart(db, shop.user(db, self.uid))
+                if c.items and "min_spice_level" in c.restrictions:
+                    c.restrictions = {
+                        k: v
+                        for k, v in c.restrictions.items()
+                        if k != "min_spice_level"
+                    }
+                    shop.invalidate(db, c)
+        active = self.constrain(limits(t), cap)
+        if edit or swap:
+            c = await self.call("view_cart")
+            last = c["items"][-1] if c["items"] else None
+            if swap:
+                phrase = (
+                    re.split(" for | with ", t)[0]
+                    .split(" ", 1)[-1]
+                    .removeprefix("the ")
+                    .strip()
+                )
+                matching = [
+                    i for i in c["items"] if phrase and phrase in i["name"].lower()
+                ]
+                if matching:
+                    last = matching[-1]
+                elif phrase not in {"it", "that", "last item"}:
+                    return "Which item in the cart should I swap?"
+            target = last["id"] if last else self.state.get("suggested")
+            if t.startswith("add ") and self.state.get("suggested"):
+                target = self.state["suggested"]
+            if not target:
+                self.send("clarification", {})
+                return "Which dish would you like me to change?"
+            if not swap:
+                remove = t.startswith(("remove", "delete"))
+                if not remove and qty == 1 and not re.search(r"\b(one|1|add)\b", t):
+                    return "What quantity would you like?"
+                await self.call(
+                    "add_to_cart",
+                    dish_id=target,
+                    quantity=qty,
+                    operation="remove"
+                    if remove
+                    else ("add" if t.startswith("add ") else "set"),
+                )
+                if remove:
+                    self.state.pop("suggested", None)
+                    return "Removed that item from your cart."
+                return await self.preview()
+            if not last:
+                return "Which cart item should I swap?"
+            qty = last["quantity"]
+        if t.startswith("reorder") and self.latest:
+            previous = await self.call("track_order", order_id=self.latest)
+            item = previous["items"][0]
+            self.state["suggested"] = item["id"]
+            return f"Your last order included {item['name']}. Say “add it” to recheck and add one."
+        with transaction() as db:
+            names = {
+                s.split(" (")[0].lower()
+                for s in db.scalars(select(Dish.name).distinct())
+            }
+        try:
+            args, usage = await filters(t, self.state.get("filters", {}), names, swap)
+        except Exception:
+            self.send("provider_error", {})
+            return "I couldn’t process the request. Please check the AI connection or try a simpler request."
+        if usage:
+            self.send(
+                "usage",
+                {
+                    k: usage.get(k)
+                    for k in ("prompt_tokens", "completion_tokens", "total_tokens")
+                },
+            )
+        if args is None or (
+            not args.get("dish_name")
+            and not args.get("cuisine")
+            and not args.get("restaurant_name")
+            and not re.search(
+                r"lunch|dinner|meal|food|spicy|breakfast|dessert|snack|teekha|batao|swap|replace",
+                t,
+            )
+        ):
+            self.send("clarification", {})
+            return "What dish or cuisine would you like?"
+        self.constrain(args, cap)
+        self.state["filters"] = args
+        self.state["quantity"] = qty
+        results = await self.call("search_restaurants", **args)
+        choices = [
+            d
+            for r in results["restaurants"]
+            for d in r["dishes"]
+            if d["available"] and (not swap or d["id"] != target)
+        ]
+        if not choices:
+            self.send("refusal", {"reason": "no_match"})
+            return "No matching dish is available with your current filters. Would you like a different dish?"
+        choices.sort(key=lambda i: (i["price"], -i["rating"], i["eta_minutes"]))
+        c = await self.call("view_cart")
+        remaining = (
+            None
+            if active is None
+            else active - c["total"] + (last["subtotal"] if swap else 0)
+        )
+        if remaining is not None and choices[0]["price"] * qty > remaining:
+            cost = choices[0]["price"] * qty
+            self.send("refusal", {"reason": "budget"})
+            return f"{qty} would cost at least ₹{cost}. You have ₹{remaining} left. Change the quantity or budget?"
+        choices = [
+            d for d in choices if remaining is None or d["price"] * qty <= remaining
+        ]
+        if self.count >= 6:
+            return "Please preview the cart to continue."
+        self.state["suggested"] = choices[0]["id"]
+        if (
+            re.search(
+                r"\b(suggest|show|find|options|batao|recommendations|recommend)\b", t
+            )
+            or "allergic" in t
+        ):
+            self.send("recommendations", choices[:3])
+            return "These options match the recorded filters. Which would you like?"
+        kwargs = {"replace_id": target} if swap else {}
+        await self.call("add_to_cart", dish_id=choices[0]["id"], quantity=qty, **kwargs)
+        self.send("recommendations", choices[:1])
+        return await self.preview()
+
+
+async def stream(uid, token, message):
+    received = time.time()
+    queue = asyncio.Queue()
+
+    def send(event, data):
+        queue.put_nowait((event, data))
+
+    async def process():
+        async with locks[hash(uid) % len(locks)]:
+            turn = Turn(uid, message, send, received)
+            try:
+                async with connect(f"http://127.0.0.1:{config.PORT}", token) as session:
+                    turn.session = session
+                    try:
+                        answer = await turn.run()
+                    except Problem as e:
+                        answer = e.message
+                        send("refusal", {"reason": e.code})
+            except Exception:
+                send(
+                    "error",
+                    {
+                        "message": "MCP connection failed. Check the cart before retrying."
+                    },
+                )
+                answer = "I couldn’t finish this request. Please check your cart."
+                turn.state.pop("pending", None)
+            for part in re.findall(r"\S+\s*", answer):
+                send("text", part)
+                await asyncio.sleep(0.007)
+            if "pending" in turn.state:
+                turn.state["pending"]["shown"] = time.time()
+            with transaction(True) as db:
+                chat = db.get(Conversation, uid)
+                chat.state = turn.state
+                chat.history = (
+                    chat.history
+                    + [
+                        {"role": "user", "text": message},
+                        {"role": "assistant", "text": answer},
+                    ]
+                )[-30:]
+            send("done", {"mode": mode(), "calls": turn.count})
+
+    task = asyncio.create_task(process())
+    task.add_done_callback(lambda _: send(None, None))
+    try:
+        while True:
+            event, data = await queue.get()
+            if event is None:
+                await task
+                break
+            yield event, data
+    finally:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
