@@ -1,5 +1,6 @@
 import base64
 import lzma
+import runpy
 from collections import deque
 from pathlib import Path
 
@@ -8,6 +9,19 @@ import pytest
 from backend.app import config, main
 from backend.app.services.guardrails import Problem
 from scripts import catalogue, seed
+
+
+def test_preview_keys_rotate_without_weakening_production(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "preview")
+    monkeypatch.setenv("JWT_SECRET", "")
+    settings = Path(config.__file__)
+    first = runpy.run_path(str(settings))
+    second = runpy.run_path(str(settings))
+    assert first["PROD"] and first["PREVIEW"]
+    assert len(first["SECRET"]) >= 32 and first["SECRET"] != second["SECRET"]
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(RuntimeError, match="JWT_SECRET"):
+        runpy.run_path(str(settings))
 
 
 def test_private_catalogue_bootstrap(base, tmp_path, monkeypatch, capsys):

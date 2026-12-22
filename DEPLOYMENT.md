@@ -24,7 +24,7 @@ The local prototype has no OAuth authorization server, horizontal scaling or ver
 
 ## Free Render preview
 
-Use a single Docker web service, the root Dockerfile, the free plan and HTTP health path `/api/health`. The paid disk template in `render.yaml` is separate. Use manual deploys for reviewed revisions. The container listens on Render's assigned port and reads its public hostname from Render. Set production mode, enable evaluation, use the demo provider and supply a private random JWT signing key.
+Use a single Docker web service, the root Dockerfile, the free plan and HTTP health path `/api/health`. The paid disk template in `render.yaml` is separate. Use manual deploys for reviewed revisions. The container listens on Render's assigned port and reads its public hostname from Render. Set `APP_ENV=preview`, `ENABLE_EVAL=true`, `AI_PROVIDER=demo` and `DATABASE_URL=sqlite:////tmp/twiggy.db`. Keep a single worker. In this disposable mode the server generates a fresh random signing key in memory at launch. No JWT secret needs to be transferred. A restart invalidates all tokens. For durable hosting use production mode and a stable private key instead.
 
 For hosts without a secret-file upload, configure `TWIGGY_CATALOGUE_XZ` in the service environment. A private provisioning process can pass the return value of `scripts.catalogue.pack(Path("data"))` directly to the host. It contains the two runtime tables encoded as compressed JSON. Encoding provides no secrecy. Never print the value or send it to the frontend. The original ZIP, evaluation cases and database are excluded. Without this variable the normal file importer remains in use.
 

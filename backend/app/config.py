@@ -6,8 +6,11 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 get = os.getenv
-PROD = get("APP_ENV") == "production"
-SECRET = get("JWT_SECRET")
+PREVIEW = get("APP_ENV") == "preview"
+PROD = PREVIEW or get("APP_ENV") == "production"
+# One disposable preview worker owns its own key. The key stays in memory
+# and old tokens expire on restart, alongside the temporary SQLite store.
+SECRET = secrets.token_urlsafe(48) if PREVIEW else get("JWT_SECRET")
 if not SECRET and not PROD:
     SECRET = secrets.token_urlsafe(48)
 if not SECRET or len(SECRET) < 32:

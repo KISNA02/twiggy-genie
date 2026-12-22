@@ -19,7 +19,7 @@ Checkout revalidates the cart and requires a single-use confirmation, with a sec
 | Feature status | Verification |
 |---|---|
 | Streamable HTTP `/mcp` and `POST /api/eval/token` | All eight tools exercised with the official Python MCP client |
-| Catalogue, cart, confirmations and tracking | 93 automated tests passed, including 28 chat editing cases |
+| Catalogue, cart, confirmations and tracking | 94 automated tests passed, including 28 chat editing cases |
 | Discovery, group planning, budget and wallet | Desktop, tablet and mobile Chromium checks passed |
 | Organizer scenarios | 34 of 40 passed in rule-based mode. [Six cases remain unresolved](PROJECT_AUDIT.md) |
 | Live Groq and Gemini requests | Unverified. Tests used intercepted provider responses |
@@ -51,7 +51,7 @@ Open [the dashboard](http://127.0.0.1:8000) and check [catalogue readiness](http
 |---|---|
 | Feature inventory, known gaps and test status | [Features](ADVANCED_FEATURES.md) · [Audit](PROJECT_AUDIT.md) |
 | Implementation and trade-offs | [Architecture](ARCHITECTURE.md) · [Algorithms](ALGORITHMS.md) |
-| Reproduce the 93 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
+| Reproduce the 94 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
 | Baseline and advanced results | [Innovation report](INNOVATION_REPORT.md) · [Raw results](evals/advanced.json) |
 | Getting started and hosting | [Windows](WINDOWS_SETUP.md) · [Deployment notes](DEPLOYMENT.md) |
 | Present or study the build | [Three-minute demo](DEMO.md) · [Walkthrough](WALKTHROUGH.md) · [50 questions](INTERVIEW.md) · [AI assistance](AI_USAGE_LOG.md) |
@@ -115,7 +115,7 @@ The private `.env` is loaded from the repository root. System variables take pre
 
 | Variable | Meaning |
 |---|---|
-| `APP_ENV`, `JWT_SECRET` | Use `production` remotely. Generate a private random signing key with `python -m scripts.configure` locally. Production refuses a missing or short secret. Without a development key, restarts invalidate sessions |
+| `APP_ENV`, `JWT_SECRET` | Use `production` for durable hosting. Disposable `preview` mode generates its own key in memory and discards sessions at restart. Generate a private random signing key with `python -m scripts.configure` locally. Production refuses a missing or short secret. Without a development key, restarts invalidate sessions |
 | `DATABASE_URL` | SQLite only in this build. Local default `sqlite:///./twiggy.db`. Use an absolute persistent path on a host |
 | `DATA_DIR` | Default `data`. Relative paths resolve from the project root |
 | `TWIGGY_CATALOGUE_XZ` | Optional private host setting for the two menu tables. Leave blank to use local files. Never check its contents into Git |
@@ -221,7 +221,7 @@ Run `python -m evals.run_evals --require-ai` only after configuring a provider a
 | Mean elapsed time | 0.289 seconds in the archived run, 0.266 seconds in the 22 December replay |
 | Outcomes | 17 verified orders after approval, 6 clarifications and 17 refusals, including 6 failed requests |
 | LLM tokens and cost | No live model run. No inference cost measured |
-| Automated tests | 93 passed locally on Python 3.12 |
+| Automated tests | 94 passed locally on Python 3.12 |
 
 The archived results below are from 21 December. The [22 December replay](TESTING.md#cart-edit-checks-on-22-december-2026) matched each scenario on every field except elapsed time.
 

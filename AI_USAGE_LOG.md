@@ -63,3 +63,7 @@ The local React build, all 86 tests, eight MCP tools and the desktop, mobile, pl
 The user requested deployment to Render and chose a free preview. Codex added a private, compressed catalogue input, checked that imports exclude evaluation cases, limited concurrent password requests and bounded demo creation. It reviewed the deployment code, clarified the account reset warning and tested startup with no menu files in the application directory.
 
 The React build and 93 local tests passed with one Pydantic warning. The production process ran on port 10000 with a disposable signing key, the private environment input and an isolated database. The official MCP smoke test and desktop and mobile Chromium checks passed locally. This run used the rule-based provider.
+
+### Disposable signing keys
+
+Codex added and tested a single-worker preview mode that generates a fresh signing key on the server. Automatic review blocked the initial configuration that would have supplied both private menu data and a signing key. The new mode requires no signing key transfer. All 94 tests passed with the same settings warning. Separate local checks exercised demo login, all eight tools and two Chromium sizes without a supplied JWT key. Sessions expire on server restart.
