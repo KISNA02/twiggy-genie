@@ -23,7 +23,7 @@
 | Optional links for independent group participants | Not implemented | No external sharing or member accounts. The organizer manages the whole plan |
 | Docker image | Implemented and verified | Linux container, read-only catalogue and all eight MCP calls. Cloud build needed a temporary CA mount |
 | Windows and Compose launchers | Implemented but unverified | Scripts included. Neither target was run |
-| Public deployment | Not implemented | The public GitHub tree contains the source. A hosted FastAPI service and availability verification are still required |
+| Public deployment | Free preview verified | [Render application](https://twiggy-genie-bfqp.onrender.com/) passed desktop and mobile checks and all eight tools. The database is temporary |
 
 ## Using the screens
 

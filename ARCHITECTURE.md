@@ -209,15 +209,15 @@ The simulator stores each order's offsets with its creation timestamp. PLACED st
 flowchart TD
   Git["Public source only"] --> Build["Docker build"]
   Build --> Container["Single FastAPI process"]
-  Private["Secret JSON files"] --> Seed["Startup verification"]
-  Seed --> Volume[("Persistent SQLite volume")]
+  Private["Private menu input"] --> Seed["Startup verification"]
+  Seed --> Volume[("SQLite database")]
   Container --> Volume
   Proxy["HTTPS reverse proxy"] --> Container
   Web["Browser and MCP clients"] --> Proxy
   Container -->|Optional HTTPS| Provider["Model provider"]
 ```
 
-The local single-process app and a Docker container were tested. The container used a read-only catalogue mount and passed the eight-tool SDK check. A public reverse proxy and persistent host volume remain unverified. The Docker build copies compiled assets and Python sources, excluding the private dataset. The startup script requires the two catalogue files. An attached volume is essential. A second replica would need shared storage, distributed turn coordination and a database with appropriate transaction semantics.
+The local single-process app and a Docker container were tested. The container used a read-only catalogue mount and passed the eight-tool SDK check. On 22 December, a Docker service in Render Singapore passed the same SDK tests over public HTTPS. The image contains compiled assets and Python sources. The preview seeds SQLite from the private runtime catalogue, and its single worker generates a fresh JWT signing key at launch. Its temporary database can reset. Durable hosting still requires persistent storage and a stable secret. A second replica would need shared storage, distributed turn coordination and a database with appropriate transaction semantics.
 
 SQLite keeps installation simple. A writer lock serializes writes across users and can limit throughput. JSON snapshots avoid historical price drift but complicate reporting. Short-lived stateless MCP sessions simplify bearer isolation and add handshakes. The grammar is predictable and limited. A real provider broadens interpretation and introduces latency, quota, privacy and failure risks. Production hardening should add rate limiting, storage retention, tested migrations, external monitoring, backup recovery and stronger browser token protection.
 

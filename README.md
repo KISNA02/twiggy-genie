@@ -6,6 +6,10 @@ Twiggy Genie lets compatible AI assistants search 3,000 dishes and place simulat
 It checks diet, allergens, budget and delivery time, explains recommendations, and helps groups compare meal plans.<br>
 Checkout revalidates the cart and requires a single-use confirmation, with a second approval above ₹2,000.
 
+**[Open the live Render preview](https://twiggy-genie-bfqp.onrender.com/)** · [Health check](https://twiggy-genie-bfqp.onrender.com/api/health) · [API documentation](https://twiggy-genie-bfqp.onrender.com/docs)
+
+Select **Try a demo**. The first visit after an idle period can take about a minute. This free preview uses the original menu and a rule-based assistant. Its database is temporary. Accounts, carts and simulated orders may reset when the service sleeps or restarts.
+
 ## Reviewer quick start
 
 **Test login** — Select **Try a demo** to create an isolated vegetarian Bengaluru account. No password or shared credentials are needed. For email and password testing, use the [disposable login generator](#dedicated-test-login).
@@ -23,7 +27,7 @@ Checkout revalidates the cart and requires a single-use confirmation, with a sec
 | Discovery, group planning, budget and wallet | Desktop, tablet and mobile Chromium checks passed |
 | Organizer scenarios | 34 of 40 passed in rule-based mode. [Six cases remain unresolved](PROJECT_AUDIT.md) |
 | Live Groq and Gemini requests | Unverified. Tests used intercepted provider responses |
-| Hosting | Local app and Docker verified. Public availability through 31 January 2027 remains unverified |
+| Hosting | Free Render preview tested on 22 December 2026. Persistent storage and availability through 31 January 2027 remain outstanding |
 
 ## Setup from a public clone
 
@@ -56,7 +60,7 @@ Open [the dashboard](http://127.0.0.1:8000) and check [catalogue readiness](http
 | Getting started and hosting | [Windows](WINDOWS_SETUP.md) · [Deployment notes](DEPLOYMENT.md) |
 | Present or study the build | [Three-minute demo](DEMO.md) · [Walkthrough](WALKTHROUGH.md) · [50 questions](INTERVIEW.md) · [AI assistance](AI_USAGE_LOG.md) |
 
-The measured run used the rule-based demo. The Groq and Gemini adapters were tested with intercepted HTTP responses. No live model calls, billing, public deployment or long-term availability have been verified.
+The measured run used the rule-based demo. The Groq and Gemini adapters were tested with intercepted HTTP responses. The public preview passed the [remote checks](TESTING.md#render-preview). No live model calls, billing or long-term availability have been verified.
 
 ```mermaid
 flowchart TD
@@ -140,6 +144,8 @@ python -m scripts.demo_account
 It creates a separate `review-…@example.invalid` account, verifies login and prints its generated email and password once. Use `--url` with the verified HTTPS origin for a hosted test. Share that pair privately with an authorized reviewer. Static credentials are intentionally excluded from this public README and all commits. Never save its terminal output in Git.
 
 ## API and external clients
+
+For the hosted demo, use `https://twiggy-genie-bfqp.onrender.com/mcp` with Streamable HTTP. To obtain an isolated test token, send `POST /api/eval/token` to the same host with JSON body `{}`. Keep the returned token private. Preview tokens stop working after a service restart.
 
 Interactive local API documentation is at [Swagger UI](http://127.0.0.1:8000/docs). JSON requests use `Content-Type: application/json`. All commerce, profile, chat and MCP calls require `Authorization: Bearer TOKEN`. Signup, login, health and enabled evaluation-token issuance are public.
 
@@ -238,11 +244,11 @@ A safe refusal counts as success only when allowed by the scenario. A score refl
 
 ## Integration and privacy
 
-Additional authenticated planning routes are listed in [Architecture](ARCHITECTURE.md). Compatibility with a particular assistant depends on support for bearer headers and a reachable Streamable HTTP endpoint. No service account secrets are included. This local version has no public competition URL. The hosting configuration is a template. Review [Deployment](DEPLOYMENT.md) before enabling any external access.
+Additional authenticated planning routes are listed in [Architecture](ARCHITECTURE.md). Compatibility with a particular assistant depends on support for bearer headers and a reachable Streamable HTTP endpoint. No service account secrets are included. The [Render preview](DEPLOYMENT.md#free-render-preview) is a manually deployed Docker service. The paid disk template in `render.yaml` is separate.
 
 ## Limits and troubleshooting
 
-- Use one process and one attached SQLite disk. No distributed locking, PostgreSQL adapter, scheduled account cleanup or production-grade abuse protection is included. Limit traffic and review public token issuance and provider spending before opening wider access.
+- For durable hosting, use one process and one attached SQLite disk. No distributed locking, PostgreSQL adapter, scheduled account cleanup or production-grade abuse protection is included. Limit traffic and review public token issuance and provider spending before opening wider access.
 - The labelled grammar handles selected English, Hinglish and Romanized Marathi requests. Ambiguous phrasing, unsupported allergens, multiple substitutions and subjective preferences may need clarification. Set medical restrictions in the profile. Metadata and dish-name checks cannot guarantee absence of cross-contact.
 - A 503 on health usually means missing data. A 401 means sign in again. A 404 on evaluation means check `ENABLE_EVAL`. If MCP rejects the host, verify `PUBLIC_HOST`. If chat fails while REST works, check that `PORT` matches the actual server and that loopback HTTP works.
 - Browser microphone permission, real provider calls, external desktop assistants, paid hosting and continuous uptime are unverified. A public source repository does not host the FastAPI service.

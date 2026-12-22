@@ -1,12 +1,12 @@
 # Running the combined application
 
-The private archive includes the source, original JSON inputs and built frontend. The Python server serves React, REST, SSE and the Streamable HTTP endpoint on one port. The default local URL is http://127.0.0.1:8000. The user's Cloud preview is access-controlled and temporary. It cannot serve as a publicly reachable MCP endpoint for external evaluators.
+The private archive includes the source, original JSON inputs and built frontend. The Python server serves React, REST, SSE and the Streamable HTTP endpoint on one port. The default local URL is http://127.0.0.1:8000. The [Render preview](https://twiggy-genie-bfqp.onrender.com/) serves the same routes publicly over HTTPS.
 
 ## Verified here
 
 - The combined app ran on Linux with a freshly seeded SQLite store. The React production build and all eight MCP operations passed locally.
 - A production-mode Docker image was built and started on a loopback port with the original catalogue directory mounted read-only. Health returned 120 restaurants and 3,000 dishes. The official SDK discovered and called all eight tools, including placing and cancelling a simulated order.
-- In this Cloud runtime, the ordinary Docker build failed to trust the dependency proxy's TLS chain. A temporary Dockerfile supplied the system CA bundle as a BuildKit secret to npm and pip during installation. No credentials or proxy certificates are baked into the project or image. Other networks can use the normal Dockerfile. The Compose and hosted service configurations were not separately executed.
+- In this Cloud runtime, the ordinary Docker build failed to trust the dependency proxy's TLS chain. A temporary Dockerfile supplied the system CA bundle as a BuildKit secret to npm and pip during installation. No credentials or proxy certificates are baked into the project or image. Other networks can use the normal Dockerfile. The Render build used the normal Dockerfile. Compose remains untested.
 
 ## Local container
 
@@ -23,6 +23,10 @@ Generate a local secret with `python -m scripts.configure` and ensure data conta
 The local prototype has no OAuth authorization server, horizontal scaling or verified availability agreement. Keep any private source bundle, database, generated secrets and review screenshots out of a public repository.
 
 ## Free Render preview
+
+Render deployed [revision 208486e](https://github.com/KISNA02/twiggy-genie/commit/208486e33e80a701848e11e8088fe4f47cab94b1) in Singapore on 22 December 2026. Automatic deploys are off. New source changes require a manual deployment of the reviewed version. The [verification notes](TESTING.md#render-preview) describe the remote checks.
+
+[Render's free plan](https://render.com/docs/free) sleeps after 15 minutes without inbound traffic. The next visitor may wait about a minute. The workspace shares 750 free instance hours per calendar month. Bandwidth and build minutes also count against workspace quotas. Account-specific remaining allowances were unavailable. Free Render Postgres expires after 30 days, too early for a database created on 22 December to last through 31 January. No paid plan or separate database was provisioned.
 
 Use a single Docker web service, the root Dockerfile, the free plan and HTTP health path `/api/health`. The paid disk template in `render.yaml` is separate. Use manual deploys for reviewed revisions. The container listens on Render's assigned port and reads its public hostname from Render. Set `APP_ENV=preview`, `ENABLE_EVAL=true`, `AI_PROVIDER=demo` and `DATABASE_URL=sqlite:////tmp/twiggy.db`. Keep a single worker. In this disposable mode the server generates a fresh random signing key in memory at launch. No JWT secret needs to be transferred. A restart invalidates all tokens. For durable hosting use production mode and a stable private key instead.
 

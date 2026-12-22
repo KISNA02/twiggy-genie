@@ -67,3 +67,7 @@ The React build and 93 local tests passed with one Pydantic warning. The product
 ### Disposable signing keys
 
 Codex added and tested a single-worker preview mode that generates a fresh signing key on the server. Automatic review blocked the initial configuration that would have supplied both private menu data and a signing key. The new mode requires no signing key transfer. All 94 tests passed with the same settings warning. Separate local checks exercised demo login, all eight tools and two Chromium sizes without a supplied JWT key. Sessions expire on server restart.
+
+## 22 December 2026 · Live preview
+
+After the user explicitly authorized the private transfer of the two menu tables, Codex configured a free Render Docker service in Singapore. The preview generates its signing key in memory. No paid resources were requested. Codex verified deployment status, HTTPS responses, authenticated SDK calls and two fresh Chromium journeys. The local browser needed the workspace proxy certificate in a temporary trust store. An additional remote replay of organizer cases was blocked by approval review. The existing 40-case evaluation stays labelled as local. See [remote evidence](TESTING.md#render-preview).

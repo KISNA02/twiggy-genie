@@ -45,3 +45,18 @@ The runner writes its latest output over report.md, results.csv and results.json
 Relevant negative tests cover closed restaurants, missing metadata, unavailable items, allergen aliases, stale profile and price, deadlines, duplicate approval, concurrent application, cross-user plan access, group conflicts, cancelled spending, a disallowed reorder and a missing exact dish. Browser tests check horizontal overflow of the main panel. Voice recognition, assistive technology and real provider latency have not been measured.
 
 The [deployment notes](DEPLOYMENT.md) describe the separate production-mode Docker test and the temporary certificate mount used for this environment. Running the image with a private read-only catalogue passed the complete SDK smoke test.
+
+## Render preview
+
+On 22 December 2026, Render marked [revision 208486e](https://github.com/KISNA02/twiggy-genie/commit/208486e33e80a701848e11e8088fe4f47cab94b1) live. These checks ran over public HTTPS against [Twiggy Genie](https://twiggy-genie-bfqp.onrender.com/) in demo mode.
+
+| Remote check | Observed result |
+|---|---|
+| Website and health | HTTP 200. The service reported ready with 120 restaurants, 3,000 dishes and evaluation enabled |
+| Access controls | Anonymous profile and MCP requests returned 401. Invalid bearer credentials on MCP returned 401. A direct request for the raw dish file returned 404 |
+| Evaluation token and MCP | A POST with a disposable test profile issued a token. The official Python SDK discovered and exercised all eight tools including preview, simulated placement, tracking and cancellation |
+| Browser | Fresh non-persistent Chromium contexts passed at 390 and 1340 pixels. The checks included mobile demo entry, desktop signup and login, a missing-item clarification, quantity change, preview, explicit confirmation, tracking, cancellation and menu search |
+
+For the remote checks, the test clients used the workspace HTTPS proxy with certificate verification. Chromium used a temporary trust store for the workspace proxy. Browser timeouts were increased to accommodate network latency. No proxy settings were added to the deployed service.
+
+The 34/40 result is a local evaluation. No remote organizer score is reported. These checks do not establish durability or future uptime.
