@@ -11,7 +11,7 @@ def git(*args):
 
 def check():
     forbidden = re.compile(
-        r"(?i)(\.env(?!\.example$)|\.(zip|pem|p12|pfx|sqlite3?|db|key|bundle|har)$|^data/(?!\.gitkeep)|(^|/)(restaurants|intents|dishes)\.(csv|json)$)"
+        r"(?i)(\.env(?!\.example$)|\.(zip|xz|b64|pem|p12|pfx|sqlite3?|db|key|bundle|har)$|^data/(?!\.gitkeep)|(^|/)(restaurants|intents|dishes)\.(csv|json)$)"
     )
     markers = [
         rb"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----",
@@ -20,7 +20,7 @@ def check():
         rb"\bAKIA[0-9A-Z]{16}\b",
         rb"https?://[^\s/]+:[^\s/]+@",
         rb"""(?im)^\s*(?:password|jwt_secret|api_key|gemini_api_key|groq_api_key)\s*=\s*["'][^"'\r\n]{5,}["']""",
-        rb"(?im)^(?:JWT_SECRET|GROQ_API_KEY|GEMINI_API_KEY)=[^\s]{8,}$",
+        rb"(?im)^(?:JWT_SECRET|GROQ_API_KEY|GEMINI_API_KEY|TWIGGY_CATALOGUE_XZ)=[^\s]{8,}$",
     ]
     seen = set()
     failed = set()

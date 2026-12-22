@@ -11,6 +11,8 @@
 *.sqlite*
 *.log
 *.zip
+*.xz
+*.b64
 *.csv
 !evals/results.csv
 data/*

@@ -21,3 +21,11 @@ Generate a local secret with `python -m scripts.configure` and ensure data conta
 5. Verify /api/health, use scripts.smoke_test against the intended HTTPS URL, run the browser journeys, then confirm state persists across a restart. The repository's render.yaml is a paid hosting template and was not applied.
 
 The local prototype has no OAuth authorization server, horizontal scaling or verified availability agreement. Keep any private source bundle, database, generated secrets and review screenshots out of a public repository.
+
+## Free Render preview
+
+Use a single Docker web service, the root Dockerfile, the free plan and HTTP health path `/api/health`. The paid disk template in `render.yaml` is separate. Use manual deploys for reviewed revisions. The container listens on Render's assigned port and reads its public hostname from Render. Set production mode, enable evaluation, use the demo provider and supply a private random JWT signing key.
+
+For hosts without a secret-file upload, configure `TWIGGY_CATALOGUE_XZ` in the service environment. A private provisioning process can pass the return value of `scripts.catalogue.pack(Path("data"))` directly to the host. It contains the two runtime tables encoded as compressed JSON. Encoding provides no secrecy. Never print the value or send it to the frontend. The original ZIP, evaluation cases and database are excluded. Without this variable the normal file importer remains in use.
+
+The preview recreates the menu after spin-down. Accounts, carts and orders can disappear with the temporary SQLite file. After a reset return to sign-in and select **Try a demo** again. Use fictional information. The free preview cannot satisfy a persistent-storage requirement on its own. The service limits password hashing to two concurrent requests and caps demo creation at 120 requests per minute per production process. Those controls do not provide a comprehensive abuse prevention service.

@@ -57,3 +57,9 @@ The user asked Codex to continue from the latest GitHub version, make one tested
 Codex wrote and reviewed the selection logic in `agent/cart_edits.py`, the dispatch and swap changes in `agent/genie.py`, the shared quantity parser in `agent/language.py`, the regression tests and the Chromium assertions. The first run failed 19 of 20 new cases. Additional checks found that a numbered reply could apply to a changed list and that old suggestion IDs could re-add a removed dish. Codex revised those paths and updated the guides. No independent human review or manual user edits were observed during this work.
 
 The local React build, all 86 tests, eight MCP tools and the desktop, mobile, planning and wallet browser checks passed. The original 40 scenarios ran in demo mode with 34 passes and zero detected constraint violations. The [test notes](TESTING.md#cart-edit-checks-on-22-december-2026) explain what was measured. The parser supports a limited set of single edits. Live model calls, provider quotas, public endpoints and continued hosting remain unverified.
+
+## 22 December 2026 · Render preview preparation
+
+The user requested deployment to Render and chose a free preview. Codex added a private, compressed catalogue input, checked that imports exclude evaluation cases, limited concurrent password requests and bounded demo creation. It reviewed the deployment code, clarified the account reset warning and tested startup with no menu files in the application directory.
+
+The React build and 93 local tests passed with one Pydantic warning. The production process ran on port 10000 with a disposable signing key, the private environment input and an isolated database. The official MCP smoke test and desktop and mobile Chromium checks passed locally. This run used the rule-based provider.

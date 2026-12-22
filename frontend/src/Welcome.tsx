@@ -319,8 +319,8 @@ export function Welcome({ onSuccess }: { onSuccess: () => void }) {
             ))}
           </section>
           <footer>
-            Simulated orders only · AI search uses a configured model. Demo mode
-            uses rules.
+            Simulated orders only · Demo mode uses rules · Preview accounts and
+            orders may reset.
           </footer>
         </>
       ) : (
@@ -329,6 +329,12 @@ export function Welcome({ onSuccess }: { onSuccess: () => void }) {
             <ArrowLeft size={16} /> Back
           </button>
           <h2>{page === "signup" ? "Set your preferences" : "Welcome back"}</h2>
+          {page === "signup" && (
+            <small>
+              Use fictional details and a unique test password. Preview accounts
+              may reset.
+            </small>
+          )}
           <Account
             key={page}
             signup={page === "signup"}

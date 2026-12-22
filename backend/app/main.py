@@ -1,7 +1,10 @@
 from .planning import router
 import asyncio
 import json
+from collections import deque
 from contextlib import asynccontextmanager
+from threading import BoundedSemaphore, Lock
+from time import monotonic
 from typing import Annotated
 from fastapi import FastAPI, Depends, Query
 from fastapi.exceptions import RequestValidationError
@@ -79,12 +82,39 @@ def health():
         )
 
 
-@app.post("/api/auth/signup")
+# Only one server process runs. Bound memory used by password hashing, and
+# prevent bursts of anonymous requests from creating unbounded demo accounts.
+password_slots = BoundedSemaphore(2)
+demo_lock = Lock()
+demo_requests = deque()
+
+
+def password_slot():
+    if not password_slots.acquire(blocking=False):
+        raise Problem("busy", "Please try signing in again in a moment.", 429)
+    try:
+        yield
+    finally:
+        password_slots.release()
+
+
+def limit_demo_requests():
+    if not config.PROD:
+        return
+    with demo_lock:
+        now = monotonic()
+        while demo_requests and demo_requests[0] <= now - 60:
+            demo_requests.popleft()
+        require(len(demo_requests) < 120, "busy", "Please retry in one minute.", 429)
+        demo_requests.append(now)
+
+
+@app.post("/api/auth/signup", dependencies=[Depends(password_slot)])
 def signup(body: Signup):
     return auth.create(body)
 
 
-@app.post("/api/auth/login")
+@app.post("/api/auth/login", dependencies=[Depends(password_slot)])
 def login(body: Login):
     return auth.login(body)
 
@@ -92,6 +122,7 @@ def login(body: Login):
 @app.post("/api/eval/token")
 def evaluation(body: Evaluation):
     require(config.ENABLE_EVAL, "disabled", "Evaluation is disabled.", 404)
+    limit_demo_requests()
     return auth.create(body, True)
 
 
@@ -240,6 +271,7 @@ def updates(uid: UID, order_id: str):
 @app.get("/api/chat")
 def history(uid: UID):
     with transaction() as db:
+        shop.user(db, uid)
         return {"history": db.get(Conversation, uid).history, "mode": mode()}
 
 

@@ -21,6 +21,7 @@ All scripts except pytest accept `--url http://127.0.0.1:3000` for a non-default
 | Original checkout | 38 existing tests passed |
 | Planning update | 58 tests passed before the cart edit changes |
 | Cart edit update | 86 tests passed, including 28 new cases |
+| Hosted startup preparation | 93 tests passed including 7 deployment cases. One Pydantic settings warning about the lifespan annotation appeared. Production mode on port 10000 passed the eight-tool smoke test and both browser sizes using only the private runtime menu |
 | SDK client | Anonymous and malformed tokens denied. Eight tools discovered and called successfully |
 | Standard browser flow | Signup and login on desktop, demo identity on mobile, request to remove a missing dish, cart quantity change, confirmation, tracking, cancellation and menu search passed at 1340 and 390 pixels |
 | Planning browser flow | Decide, explanations, favourites, comparison, alternatives, deadline, Squad, bill split, optimizer, cart application, preview, activity, wallet and preferences passed at 1400, 820 and 390 pixels |

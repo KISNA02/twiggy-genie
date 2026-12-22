@@ -1,6 +1,6 @@
 """Import the organizer JSON without remapping IDs or rendering catalogue text."""
 
-import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -9,6 +9,7 @@ from sqlalchemy import select
 from backend.app.models import Base, Restaurant, Dish
 from backend.app.config import DATA
 from backend.app.database import engine, transaction
+from scripts.catalogue import read_files, unpack
 
 
 def check(ok, message):
@@ -17,6 +18,11 @@ def check(ok, message):
 
 
 def seed(archive=None):
+    encoded = os.getenv("TWIGGY_CATALOGUE_XZ")
+    check(
+        not (encoded and archive),
+        "Choose either the organizer ZIP or the private catalogue.",
+    )
     if archive:
         DATA.mkdir(parents=True, exist_ok=True)
         with ZipFile(archive) as z:
@@ -24,10 +30,8 @@ def seed(archive=None):
                 member = z.getinfo("twiggy_genie_v1/" + name)
                 check(member.file_size < 5000000, "Unexpected dataset size")
                 (DATA / name).write_bytes(z.read(member))
-    restaurants, dishes = [
-        json.loads((DATA / f"{n}.json").read_text(encoding="utf8"))
-        for n in ("restaurants", "dishes")
-    ]
+    data = unpack(encoded) if encoded else read_files(DATA)
+    restaurants, dishes = data["restaurants"], data["dishes"]
     ids = {f"R{i:03d}" for i in range(1, 121)}
     check(
         len(restaurants) == 120 and {r["id"] for r in restaurants} == ids,
