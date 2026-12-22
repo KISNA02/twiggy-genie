@@ -12,12 +12,14 @@ Checkout revalidates the cart and requires a single-use confirmation, with a sec
 
 **Try an order** — Enter “Show spicy vegetarian food under ₹300” on Home. Add a suggestion, preview the order and approve it to see tracking. No payment or physical delivery takes place.
 
+**Try an unclear edit** — With just a dosa in the cart, say “Remove pizza”. Genie lists the cart and asks which item you meant. Say “Make item 1 two” to change the quantity and review the new total.
+
 **Try the optimizer** — In **Make It Fit**, choose **Try the dosa example → Find combinations**. The example costs ₹613 before optimization and ₹544 after. Applying a proposal changes the cart. Checkout is separate.
 
 | Feature status | Verification |
 |---|---|
 | Streamable HTTP `/mcp` and `POST /api/eval/token` | All eight tools exercised with the official Python MCP client |
-| Catalogue, cart, confirmations and tracking | 58 automated tests passed across the application |
+| Catalogue, cart, confirmations and tracking | 86 automated tests passed, including 28 chat editing cases |
 | Discovery, group planning, budget and wallet | Desktop, tablet and mobile Chromium checks passed |
 | Organizer scenarios | 34 of 40 passed in rule-based mode. [Six cases remain unresolved](PROJECT_AUDIT.md) |
 | Live Groq and Gemini requests | Unverified. Tests used intercepted provider responses |
@@ -49,7 +51,7 @@ Open [the dashboard](http://127.0.0.1:8000) and check [catalogue readiness](http
 |---|---|
 | Feature inventory, known gaps and test status | [Features](ADVANCED_FEATURES.md) · [Audit](PROJECT_AUDIT.md) |
 | Implementation and trade-offs | [Architecture](ARCHITECTURE.md) · [Algorithms](ALGORITHMS.md) |
-| Reproduce the 58 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
+| Reproduce the 86 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
 | Baseline and advanced results | [Innovation report](INNOVATION_REPORT.md) · [Raw results](evals/advanced.json) |
 | Getting started and hosting | [Windows](WINDOWS_SETUP.md) · [Deployment notes](DEPLOYMENT.md) |
 | Present or study the build | [Three-minute demo](DEMO.md) · [Walkthrough](WALKTHROUGH.md) · [50 questions](INTERVIEW.md) · [AI assistance](AI_USAGE_LOG.md) |
@@ -215,10 +217,12 @@ Run `python -m evals.run_evals --require-ai` only after configuring a provider a
 | Success | 34 of 40, 85.0% |
 | Observed constraint violations | 0 under the implemented checks |
 | Mean tool calls | 3.10 per case including follow-up confirmations |
-| Mean elapsed time | 0.289 seconds per scenario on the test host |
+| Mean elapsed time | 0.289 seconds in the archived run, 0.266 seconds in the 22 December replay |
 | Outcomes | 17 verified orders after approval, 6 clarifications and 17 refusals, including 6 failed requests |
 | LLM tokens and cost | No live model run. No inference cost measured |
-| Automated tests | 58 passed in the clean Python environment |
+| Automated tests | 86 passed locally on Python 3.12 |
+
+The archived results below are from 21 December. The [22 December replay](TESTING.md#cart-edit-checks-on-22-december-2026) matched each scenario on every field except elapsed time.
 
 [Result JSON](evals/results.json) · [CSV](evals/results.csv) · [Detailed report](evals/report.md)
 
@@ -244,7 +248,7 @@ Additional authenticated planning routes are listed in [Architecture](ARCHITECTU
 
 ## AI usage log
 
-OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration and representative dish imagery. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
+OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration and representative dish imagery. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. On 22 December, Codex also reproduced incorrect removals, revised the chat editing logic and added regression tests. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
 
 ## Protecting private files
 

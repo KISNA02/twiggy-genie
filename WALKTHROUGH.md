@@ -29,7 +29,8 @@ A short interview introduction is “I’m presenting a conversational ordering 
 | `backend/app/agent/client.py` | `connect` | Opens the official Streamable HTTP client, initializes a session and closes it after use |
 | `backend/app/agent/providers.py` | `mode`, `plan` | Builds an OpenAI-compatible function-calling request for Groq or Gemini. Only search and clarification choices are accepted |
 | `backend/app/agent/language.py` | `limits`, `budget`, `quantity`, `filters` | Parses common English and Hinglish phrases and merges validated model suggestions with exact local constraints |
-| `backend/app/agent/genie.py` | `Turn.run`, `call`, `preview`, `stream` | Chooses the next action, calls the real MCP client, checks approval timing and streams factual results |
+| `backend/app/agent/cart_edits.py` | `parse_edit`, `resolve_line`, `ask_for_line` | Recognizes one cart command, looks for exactly one matching line and shows numbered choices when the target is unclear |
+| `backend/app/agent/genie.py` | `Turn.run`, `call`, `search`, `preview`, `stream` | Chooses the next action, calls the real MCP client, checks approval timing and streams factual results |
 | `evals/run_evals.py` | `chat`, `evaluate`, `run` | Starts a fresh account per case, feeds original text to the service and checks state before and after confirmation |
 | `backend/tests` | `conftest.py`, `test_system.py` | Boots a temporary server with an isolated database. Exercises HTTP, MCP, validation and concurrency |
 | `scripts` | `start`, `configure`, `demo_account`, `smoke_test`, `browser_test` | Launches the app, prepares private configuration, verifies demo credentials and tests SDK and browser journeys |
@@ -55,12 +56,17 @@ Direct buttons use REST. Both REST and MCP call the same commerce functions. A u
 | Make it two with no previous selection | Asks which dish |
 | Show spicy food under ₹300 | Searches and shows options without placing an order |
 | Order dosa | Adds the cheapest matching dosa, reads the cart, previews and waits |
-| Make it two | Sets the absolute quantity and rechecks the entire total |
+| Make it two | Sets the quantity when the cart has one line. With several lines Genie asks which one |
+| Remove dosa | Removes a unique matching line. Two dosa variants trigger a numbered question |
+| Make item 2 three | Updates only the second cart line and requests a fresh preview |
+| Add the second one | Selects the second recommendation. These positions refer to the displayed suggestions |
 | Change budget to 700 | Records explicit approval for a new cart limit |
 | Swap the dosa for something less spicy | Finds a matching line and requests a replacement with lower spice |
 | Yes, confirm | Needs a pending displayed preview. Above ₹2,000 the first approval only prompts again |
 | Track my order | Looks up the latest owned order |
 | Cancel my order | Cancels only while eligible |
+
+To debug a wrong selection, start with `python -m pytest -q backend/tests/test_cart_edits.py`. In chat, try “Show my cart”. The line numbers start at 1. If someone changes the cart before the next chat edit, Genie checks the saved version against `view_cart` and asks again. For “replace the dosa with idli”, the resolver finds the dosa’s ID in the cart. Only the idli request goes to the search step. The new dish keeps the previous quantity. A successful edit invalidates older previews.
 
 The language model cannot call placement. Exact confirmation words are handled by application code. The preview stores the owner, cart version, profile revision, contents, price, expiration and consumption flags. A writer lock covers the final checks and writes. If two requests arrive simultaneously, the second reads the consumed state. The public MCP interface depends on the external client collecting human approval.
 
@@ -68,6 +74,7 @@ The language model cannot call placement. Exact confirmation words are handled b
 
 | Observation | What changed or remains unresolved |
 |---|---|
+| “Remove pizza” deleted a different dish when pizza was absent | Replaced the last-item fallback with a unique match or a numbered question. A whole-word check keeps “ice” from selecting “rice” |
 | The first SDK call returned readable JSON text without structured content | Added typed dictionary return annotations to all tools. Re-ran the official client and Inspector |
 | A separate shell could not connect to the temporary local server | Ran the server and client in the same execution environment. The automated fixture starts its own child server |
 | The installed browser launcher pointed at a missing binary | Used an available headless Chromium package with `CHROMIUM_PATH`. Both viewport journeys then passed |

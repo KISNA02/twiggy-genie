@@ -19,13 +19,24 @@ All scripts except pytest accept `--url http://127.0.0.1:3000` for a non-default
 | Check | Observed |
 |---|---|
 | Original checkout | 38 existing tests passed |
-| Updated service | 58 tests passed, including the original suite |
+| Planning update | 58 tests passed before the cart edit changes |
+| Cart edit update | 86 tests passed, including 28 new cases |
 | SDK client | Anonymous and malformed tokens denied. Eight tools discovered and called successfully |
-| Standard browser flow | Signup and login on desktop, demo identity on mobile, cart quantity change, confirmation, tracking, cancellation and menu search passed at 1340 and 390 pixels |
+| Standard browser flow | Signup and login on desktop, demo identity on mobile, request to remove a missing dish, cart quantity change, confirmation, tracking, cancellation and menu search passed at 1340 and 390 pixels |
 | Planning browser flow | Decide, explanations, favourites, comparison, alternatives, deadline, Squad, bill split, optimizer, cart application, preview, activity, wallet and preferences passed at 1400, 820 and 390 pixels |
 | Delivered spending | Browser waited for simulated delivery, checked a ₹272 transaction, chart, ₹2,728 remaining and a read-only reorder review |
 | Original messages | 34 of 40 passed with zero detected rule violations. Six failures are listed in PROJECT_AUDIT.md |
 | Additional benchmark | 18 discovery requests, four optimized proposals, three group sessions and two reorder checks. See INNOVATION_REPORT.md |
+
+## Cart edit checks on 22 December 2026
+
+Run `python -m pytest -q backend/tests/test_cart_edits.py` to isolate the 28 new cases. The tests create disposable accounts and send real streaming chat requests. For unclear requests they compare the complete cart before and after, including its version, restrictions and total. They also inspect every tool start and check that no order or preview appeared. Valid edits check the selected dish ID, quantity, invalidation of an older preview and budget enforcement.
+
+On revision `6f138aa`, 19 of the first 20 new cases failed. The previous code removed idli from a dosa and idli cart when asked to remove pizza. A second round exposed a stale numbered choice after another client edited the cart. All 28 cases now pass. A successful quantity change or swap still needs approval before placement.
+
+The unchanged project evaluation script replayed all 40 messages against a local demo server with a separate SQLite database. It recorded 34 passes, zero detected constraint violations, 3.10 mean calls and 0.266 mean seconds. Cases 5, 6, 15, 20, 29 and 34 still failed. Every per-case value except elapsed time matched the archived results. The new regression cases are separate from the organizer score. Neither live model inference nor public reachability was tested.
+
+## Evaluation files
 
 The runner writes its latest output over report.md, results.csv and results.json inside evals. The saved baseline.json was produced on the original revision in the same environment. Archive reports before re-running. The advanced runner writes advanced.json and expects demo mode. A model run requires explicit provider configuration. `--require-ai` on the original runner stops if no model is configured.
 

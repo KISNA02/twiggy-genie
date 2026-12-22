@@ -12,6 +12,7 @@ from ..services import commerce as shop
 from ..services import discovery as find
 from ..services import plans
 from ..services.guardrails import Problem, combine, require
+from .cart_edits import ORDINALS, ask_for_line, parse_edit, resolve_line
 from .client import connect
 from .language import budget, filters, limits, quantity
 from .providers import mode
@@ -74,11 +75,14 @@ class Turn:
             self.send("cart", data)
         return data
 
-    def constrain(self, extra, cap, approved=False):
+    def constrain(self, extra, cap, approved=False, *, less_spicy=False):
         with transaction(True) as db:
             u = shop.user(db, self.uid)
             c = shop.cart(db, u)
-            rule = combine(c.restrictions, extra)
+            existing = c.restrictions.copy()
+            if less_spicy:
+                existing.pop("min_spice_level", None)
+            rule = combine(existing, extra)
             if cap is not None:
                 require(
                     0 < cap <= 1000000, "budget", "Please specify a positive budget."
@@ -124,6 +128,7 @@ class Turn:
     async def run(self):
         t = self.text
         pending = self.state.pop("pending", None)
+        listed_version = self.state.pop("listed_version", None)
         if t in YES:
             if not pending or self.received <= pending.get("shown", 0):
                 return "There’s no active preview. Would you like to preview your cart?"
@@ -175,8 +180,12 @@ class Turn:
             return await self.preview()
         if re.search(r"\b(show|view|check|what.*in)\b.*cart|^cart$", t):
             c = await self.call("view_cart")
+            self.state["listed_version"] = c["version"]
             return (
-                ", ".join(f"{d['quantity']} × {d['name']}" for d in c["items"])
+                " · ".join(
+                    f"{n}. {d['quantity']} × {d['name']}"
+                    for n, d in enumerate(c["items"], 1)
+                )
                 or "Your cart is empty"
             ) + f" · ₹{c['total']}."
         if (
@@ -184,6 +193,36 @@ class Turn:
             and not limits(t)["exclude_allergens"]
         ):
             return "Which supported allergen should I exclude? I can’t check an unknown allergy."
+        edit = parse_edit(t)
+        if edit:
+            current = await self.call("view_cart")
+            items = current["items"]
+            changed = (
+                listed_version is not None and listed_version != current["version"]
+            )
+            line = resolve_line(items, edit.reference)
+            if changed or not line:
+                self.state["listed_version"] = current["version"]
+                self.send("clarification", {})
+                return ("Your cart changed. " if changed else "") + ask_for_line(items)
+            if edit.action == "set" and not 1 <= edit.amount <= 100:
+                self.send("clarification", {})
+                return "What quantity would you like? Enter a number from 1 to 100."
+            if edit.action == "swap":
+                return await self.search(
+                    edit.replacement, line["quantity"], replacing=line
+                )
+            await self.call(
+                "add_to_cart",
+                dish_id=line["id"],
+                operation=edit.action,
+                quantity=edit.amount,
+            )
+            if edit.action == "remove":
+                self.state.pop("suggested", None)
+                self.state.pop("options", None)
+                return f"Removed {line['name']} from your cart."
+            return await self.preview()
         cap = budget(t)
         approved = bool(
             re.fullmatch(r"(?:change|set|raise) (?:my )?budget to ₹?[\d,]+", t)
@@ -263,27 +302,26 @@ class Turn:
                 if proposal["options"]
                 else "This meal needs changes. Check current restrictions, budget or group assignments."
             )
-        qty = quantity(t)
-        swap = "swap" in t or "replace" in t
-        edit = re.match(
-            r"(make it|make that|isko|remove|delete|add (?:it|that|the first))\b", t
-        )
-        if "less spicy" in t and (swap or t.startswith("make it")):
-            # An explicit spice change may replace an earlier minimum.
-            with transaction(True) as db:
-                c = shop.cart(db, shop.user(db, self.uid))
-                if "min_spice_level" in c.restrictions:
-                    c.restrictions = {
-                        k: v
-                        for k, v in c.restrictions.items()
-                        if k != "min_spice_level"
-                    }
-                    shop.invalidate(db, c)
-        active = self.constrain(limits(t), cap)
         offered = self.state.get("options", [])
-        ordinal = {"first": 0, "second": 1, "third": 2}
+        choose = re.fullmatch(
+            r"add (?:the )?(first|second|third)(?: one| option| dish)?", t
+        )
+        if choose or t in ("add it", "add that"):
+            pos = ORDINALS[choose[1]] if choose else 0
+            if pos >= len(offered) or (not choose and len(offered) != 1):
+                self.send("clarification", {})
+                if not offered:
+                    return "Which dish? Ask me to show options first."
+                return "Which suggestion should I add? Choose one of the options by position."
+            await self.call("add_to_cart", dish_id=offered[pos], quantity=1)
+            return await self.preview()
+        active = self.constrain(
+            limits(t),
+            cap,
+            less_spicy=t in ("make it less spicy", "make that less spicy"),
+        )
         if t.startswith("compare "):
-            indexes = [ordinal[w] for w in t.split() if w in ordinal]
+            indexes = [ORDINALS[w] for w in t.split() if w in ORDINALS]
             if len(indexes) < 2 or max(indexes) >= len(offered):
                 return "Which two previous suggestions should I compare?"
             with transaction() as db:
@@ -303,77 +341,18 @@ class Turn:
                 f"{i['name']} ₹{i['price']} ({i['eta_minutes']} min)"
                 for i in selections
             )
-        choose = re.fullmatch(
-            r"add (?:the )?(first|second|third)(?: one| option| dish)?", t
-        )
-        if choose:
-            pos = ordinal[choose[1]]
-            if pos >= len(offered):
-                return "Which dish? Ask me to show options first."
-            await self.call("add_to_cart", dish_id=offered[pos], quantity=1)
-            return await self.preview()
-        similar = (
-            bool(re.search("similar|ki jagah|less spicy|sasta|cheaper", t)) and not swap
-        )
-        if similar:
-            edit = None
-        if edit or swap:
-            c = await self.call("view_cart")
-            last = c["items"][-1] if c["items"] else None
-            if t.startswith(("remove", "delete")):
-                n = next((ordinal[w] for w in t.split() if w in ordinal), None)
-                if n is not None:
-                    if n >= len(c["items"]):
-                        return "Which cart item should I remove?"
-                    last = c["items"][n]
-            if swap:
-                phrase = (
-                    re.split(" for | with ", t)[0]
-                    .split(" ", 1)[-1]
-                    .removeprefix("the ")
-                    .strip()
-                )
-                matching = [
-                    i for i in c["items"] if phrase and phrase in i["name"].lower()
-                ]
-                if matching:
-                    last = matching[-1]
-                elif phrase not in {"it", "that", "last item"}:
-                    return "Which item in the cart should I swap?"
-            target = last["id"] if last else self.state.get("suggested")
-            if t.startswith("add ") and self.state.get("suggested"):
-                target = self.state["suggested"]
-            if not last and not t.startswith("add "):
-                target = None
-            if not target:
-                self.send("clarification", {})
-                return "Which dish would you like me to change?"
-            if not swap:
-                remove = t.startswith(("remove", "delete"))
-                if not remove and qty == 1 and not re.search(r"\b(one|1|add)\b", t):
-                    return "What quantity would you like?"
-                await self.call(
-                    "add_to_cart",
-                    dish_id=target,
-                    quantity=qty,
-                    operation="remove"
-                    if remove
-                    else ("add" if t.startswith("add ") else "set"),
-                )
-                if remove:
-                    self.state.pop("suggested", None)
-                    return "Removed that item from your cart."
-                return await self.preview()
-            if not last:
-                return "Which cart item should I swap?"
-            qty = last["quantity"]
+        similar = bool(re.search("similar|ki jagah|less spicy|sasta|cheaper", t))
+        return await self.search(t, quantity(t), similar=similar)
+
+    async def search(self, t, qty, *, similar=False, replacing=None):
+        # A swap searches only its destination. The source is already a cart ID.
         with transaction() as db:
             names = {
                 s.split(" (")[0].lower()
                 for s in db.scalars(select(Dish.name).distinct())
             }
         try:
-            args, usage = await filters(t, self.state.get("filters", {}), names, swap)
+            args, usage = await filters(t, self.state.get("filters", {}), names)
         except Exception:
             self.send("provider_error", {})
             return "I couldn’t process the request. Please check the AI connection or try a simpler request."
@@ -397,13 +376,15 @@ class Turn:
             and not args.get("cuisine")
             and not args.get("restaurant_name")
             and not re.search(
-                r"lunch|dinner|meal|food|spicy|breakfast|dessert|snack|teekha|batao|swap|replace|khana|dakhav|dikhao|pahije",
+                r"lunch|dinner|meal|food|spicy|breakfast|dessert|snack|teekha|batao|khana|dakhav|dikhao|pahije",
                 t,
             )
         ):
             self.send("clarification", {})
             return "What dish or cuisine would you like?"
-        self.constrain(args, cap)
+        active = self.constrain(
+            args, budget(t), less_spicy=replacing is not None and "less spicy" in t
+        )
         self.state["filters"] = args
         self.state["quantity"] = qty
         results = await self.call("search_restaurants", **args)
@@ -411,7 +392,7 @@ class Turn:
             d
             for r in results["restaurants"]
             for d in r["dishes"]
-            if d["available"] and (not swap or d["id"] != target)
+            if d["available"] and (not replacing or d["id"] != replacing["id"])
         ]
         if not choices:
             self.state.pop("suggested", None)
@@ -448,7 +429,7 @@ class Turn:
         remaining = (
             None
             if active is None
-            else active - c["total"] + (last["subtotal"] if swap else 0)
+            else active - c["total"] + (replacing["subtotal"] if replacing else 0)
         )
         if remaining is not None and choices[0]["price"] * qty > remaining:
             cost = choices[0]["price"] * qty
@@ -509,7 +490,7 @@ class Turn:
             self.send("recommendations", choices[:3])
             return "These options match the recorded filters. Which would you like?"
         self.state["options"] = self.state["options"][:1]
-        kwargs = {"replace_id": target} if swap else {}
+        kwargs = {"replace_id": replacing["id"]} if replacing else {}
         await self.call("add_to_cart", dish_id=choices[0]["id"], quantity=qty, **kwargs)
         self.send("recommendations", choices[:1])
         return await self.preview()

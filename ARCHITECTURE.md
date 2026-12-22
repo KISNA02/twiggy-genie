@@ -120,9 +120,15 @@ flowchart TD
   Pending -->|Yes| High{"Above threshold and first approval?"}
   High -->|Yes| Again["Display total and wait again"]
   High -->|No| Place["Call place_order and revalidate"]
-  Yes -->|No| Command{"Clear cart or tracking command?"}
-  Command -->|Yes| CommandTool["Read or edit through MCP"]
-  Command -->|No| Parse["Extract constraints and search filters"]
+  Yes -->|No| Command{"Request type?"}
+  Command -->|Cart edit| CommandTool["Read cart through MCP"]
+  CommandTool --> Target{"One clear and current target?"}
+  Target -->|No| Clarify
+  Target -->|Remove| Remove["Remove by ID and report"]
+  Target -->|Quantity| Edit
+  Target -->|Swap| Parse
+  Command -->|Cart view or tracking| Read["Read through MCP"]
+  Command -->|Food request| Parse["Extract constraints and search filters"]
   Parse --> Need{"Enough information?"}
   Need -->|No| Clarify["Ask one question"]
   Need -->|Yes| SearchTool["Call search_restaurants"]
@@ -135,6 +141,8 @@ flowchart TD
 ```
 
 The model has two registered choices in the provider request, `search_restaurants` and `clarify`. Local checks validate keys, intersect constraints and apply exact dish matches when possible. Model output does not directly authorize an order. The agent bounds its actions to eight MCP tool calls per turn. The browser can separately request direct commerce operations, including resetting the cart. A per-user striped lock serializes turns in this single-process design.
+
+Cart positions are one-based and refer to the order returned by `view_cart`. Only a unique whole-word phrase or a valid position selects a line. A pronoun requires a single cart line. After showing a numbered list, the conversation remembers its version for the next turn. A changed version triggers a fresh list before an edit. The cart read and the MCP write are separate requests. This check catches intervening changes between turns, while the final checkout transaction still revalidates the full snapshot.
 
 ## Confirmation sequence
 

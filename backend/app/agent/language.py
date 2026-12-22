@@ -6,22 +6,22 @@ from ..schemas import Filters
 from ..services.guardrails import WORDS, combine
 from . import providers
 
+COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4, "do": 2}
+COUNT_PATTERN = r"\d+|" + "|".join(COUNTS)
+
+
+def parse_count(word: str) -> int:
+    return int(word) if word.isdigit() else COUNTS[word]
+
 
 def quantity(text):
     if re.match(r"^(don|do) .+ add (kar|karo)$", text):
         return 2
     match = re.search(
-        r"\b(?:make (?:it|that)|for|order|add|get(?: me)?|isko)\s+(\d+|two|three|four|one|do)\b(?!\s*(?:min|ke|rupees))",
+        rf"\b(?:make (?:it|that)|for|order|add|get(?: me)?|isko)\s+({COUNT_PATTERN})\b(?!\s*(?:min|ke|rupees))",
         text,
     )
-    if not match:
-        return 1
-    word = match[1]
-    return (
-        int(word)
-        if word.isdigit()
-        else {"two": 2, "three": 3, "four": 4, "one": 1, "do": 2}[word]
-    )
+    return parse_count(match[1]) if match else 1
 
 
 def budget(text):
@@ -124,13 +124,11 @@ def local_filters(t, names):
     return result
 
 
-async def filters(text, previous, names, swap):
+async def filters(text, previous, names):
     predicted, usage = await providers.plan(text, previous)
     if predicted is None:
         return None, usage
     specific = local_filters(text, names)
-    if swap and " for " in text:
-        specific = local_filters(text.split(" for ")[-1], names)
     old = previous if re.search(r"\b(that|same|instead|cheaper|those)\b", text) else {}
     fields = old | predicted | specific
     fields.update(
