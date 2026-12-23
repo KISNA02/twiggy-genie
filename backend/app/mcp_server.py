@@ -11,7 +11,17 @@ from starlette.responses import JSONResponse
 
 from . import auth, config
 from .database import transaction
-from .schemas import Allergy, City, Diet, Edit, Filters, Money, Placement, Quantity
+from .schemas import (
+    Allergy,
+    City,
+    Diet,
+    Edit,
+    Filters,
+    Money,
+    Placement,
+    Quantity,
+    Selection,
+)
 from .services import commerce as shop
 from .services import simulator
 from .services.guardrails import Problem
@@ -84,15 +94,17 @@ def search_restaurants(
     max_eta_minutes: int | None = None,
     open_only: bool = True,
     limit: int = 20,
+    less_spicy: bool = False,
 ) -> dict[str, Any]:
-    """Search by city, cuisine, names, INR per dish, rating, 0–5 spice and ETA. Profile restrictions always apply. Closed and out-of-city dishes cannot be ordered."""
+    """Search by city, cuisine, names, INR per dish, rating, 0–5 spice and ETA. less_spicy previews levels 0–2 without the old spice minimum. All other restrictions still apply."""
     fields = locals().copy()
     fields.pop("ctx")
+    fields.pop("less_spicy")
     fields["exclude_allergens"] = exclude_allergens or []
     return execute(
         ctx,
         "search_restaurants",
-        lambda db, u: shop.search(db, u, Filters(**fields)),
+        lambda db, u: shop.search(db, u, Filters(**fields), less_spicy=less_spicy),
         inputs=public_filters(fields),
     )
 
@@ -133,8 +145,9 @@ def add_to_cart(
     operation: Literal["add", "set", "remove"] = "add",
     request_budget: Money | None = None,
     replace_id: str | None = None,
+    selection: Selection | None = None,
 ) -> dict[str, Any]:
-    """Add a positive quantity by dish ID, set an absolute quantity, or remove. Optional replace_id swaps atomically. An explicit budget caps the entire cart in INR."""
+    """Add by ID, set quantity or remove. replace_id swaps atomically. request_budget caps the cart in INR. Optional selection applies proposed limits with an add or swap only if the cart version still matches."""
     return execute(
         ctx,
         "add_to_cart",
@@ -148,6 +161,7 @@ def add_to_cart(
                 request_budget=request_budget,
                 replace_id=replace_id,
             ),
+            selection=selection,
         ),
         True,
         inputs={"quantity": quantity, "operation": operation},

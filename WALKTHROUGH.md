@@ -61,12 +61,17 @@ Direct buttons use REST. Both REST and MCP call the same commerce functions. A u
 | Make item 2 three | Updates only the second cart line and requests a fresh preview |
 | Add the second one | Selects the second recommendation. These positions refer to the displayed suggestions |
 | Change budget to 700 | Records explicit approval for a new cart limit |
-| Swap the dosa for something less spicy | Finds a matching line and requests a replacement with lower spice |
+| Make it less spicy | Shows milder choices and leaves the cart alone |
+| Swap the dosa for something less spicy | Replaces one matching line only if the whole cart still passes the checks |
 | Yes, confirm | Needs a pending displayed preview. Above ₹2,000 the first approval only prompts again |
 | Track my order | Looks up the latest owned order |
 | Cancel my order | Cancels only while eligible |
 
 To debug a wrong selection, start with `python -m pytest -q backend/tests/test_cart_edits.py`. In chat, try “Show my cart”. The line numbers start at 1. If someone changes the cart before the next chat edit, Genie checks the saved version against `view_cart` and asks again. For “replace the dosa with idli”, the resolver finds the dosa’s ID in the cart. Only the idli request goes to the search step. The new dish keeps the previous quantity. A successful edit invalidates older previews.
+
+For a swap, imagine you have a spicy dosa and ₹900 as your limit. Say “Swap the dosa for something less spicy under ₹1”. The new request fails because nothing fits ₹1. The dosa, the ₹900 limit and your allergy rules stay as they were. A later “yes” cannot approve the old chat preview.
+
+To trace the fix, run `python -m pytest -q backend/tests/test_swap_safety.py`. Start in `Turn.search`, where `proposed_budget` checks a possible limit. Follow `combine` in `guardrails.py` to see which filters are kept. In `commerce.edit`, the version number tells the server whether someone changed the cart during the search. Saving a swap and its limits together means that even a conflict with a second dish undoes the whole edit. Ask for a fresh preview before confirming.
 
 The language model cannot call placement. Exact confirmation words are handled by application code. The preview stores the owner, cart version, profile revision, contents, price, expiration and consumption flags. A writer lock covers the final checks and writes. If two requests arrive simultaneously, the second reads the consumed state. The public MCP interface depends on the external client collecting human approval.
 

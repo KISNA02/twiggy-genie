@@ -71,3 +71,11 @@ Codex added and tested a single-worker preview mode that generates a fresh signi
 ## 22 December 2026 · Live preview
 
 After the user explicitly authorized the private transfer of the two menu tables, Codex configured a free Render Docker service in Singapore. The preview generates its signing key in memory. No paid resources were requested. Codex verified deployment status, HTTPS responses, authenticated SDK calls and two fresh Chromium journeys. The local browser needed the workspace proxy certificate in a temporary trust store. An additional remote replay of organizer cases was blocked by approval review. The existing 40-case evaluation stays labelled as local. See [remote evidence](TESTING.md#render-preview).
+
+## 23 December 2026 · Milder suggestions and failed swaps
+
+The user asked Codex to continue from the current GitHub revision, improve one real issue, test the change and protect all private inputs. The interview question about “make it less spicy” prompted a check of budget, diet and allergen handling during swaps.
+
+OpenAI Codex reproduced seven failures in the first eight tests on `5f6f261`. It wrote and reviewed changes to the agent, typed input schemas, two existing MCP tools, shared guardrails and the commerce transaction. It added `test_swap_safety.py` and updated the guides. During debugging it separated proposed limits from saved limits, added a cart version check and corrected an idli test that expected a budget refusal when no item met the spice filter. No independent human review is claimed.
+
+All 14 new tests and the full 108-test suite passed. The demo evaluation remained at 34/40 with zero detected violations. Codex used the available headless Chromium binary when the system launcher failed and configured a temporary test trust store for the workspace proxy. Both local and remote desktop and mobile flows passed, as did all eight MCP tools. The [verification notes](TESTING.md#swap-safety-checks-on-23-december-2026) distinguish the tested local code from Render revision `208486e`. No new deployment, live model inference or paid resource was used.

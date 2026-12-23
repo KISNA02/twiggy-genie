@@ -86,7 +86,12 @@ def stricter(a, b):
     )
 
 
-def combine(a, b):
+def combine(a, b, *, less_spicy=False):
+    if less_spicy:
+        # Relax only the prior spice floor. Never mutate a stored cart on read.
+        a = a.copy()
+        a.pop("min_spice_level", None)
+        a["max_spice_level"] = min(2, a.get("max_spice_level", 5))
     result = {
         "diet": stricter(a.get("diet"), b.get("diet")),
         "exclude_allergens": sorted(

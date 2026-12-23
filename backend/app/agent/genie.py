@@ -8,6 +8,7 @@ from sqlalchemy import select
 from .. import config
 from ..database import transaction
 from ..models import Conversation, Dish, Order
+from ..schemas import CartLimits
 from ..services import commerce as shop
 from ..services import discovery as find
 from ..services import plans
@@ -30,6 +31,18 @@ YES = {
     "haan confirm",
     "confirm again",
 }
+
+
+def proposed_budget(current, cap, approved=False):
+    if cap is None:
+        return current
+    require(0 < cap <= 1000000, "budget", "Please specify a positive budget.")
+    require(
+        approved or current is None or cap <= current,
+        "budget",
+        f"Your active limit is ₹{current}. Say ‘change budget to {cap}’ to approve the increase.",
+    )
+    return cap
 
 
 class Turn:
@@ -75,30 +88,30 @@ class Turn:
             self.send("cart", data)
         return data
 
-    def constrain(self, extra, cap, approved=False, *, less_spicy=False):
+    def constrain(self, extra, cap, approved=False):
         with transaction(True) as db:
             u = shop.user(db, self.uid)
             c = shop.cart(db, u)
-            existing = c.restrictions.copy()
-            if less_spicy:
-                existing.pop("min_spice_level", None)
-            rule = combine(existing, extra)
-            if cap is not None:
-                require(
-                    0 < cap <= 1000000, "budget", "Please specify a positive budget."
-                )
-                current = c.request_budget if c.request_budget is not None else u.budget
-                require(
-                    approved or current is None or cap <= current,
-                    "budget",
-                    f"Your active limit is ₹{current}. Say ‘change budget to {cap}’ to approve the increase.",
-                )
+            rule = combine(c.restrictions, extra)
+            current = c.request_budget if c.request_budget is not None else u.budget
+            active = proposed_budget(current, cap, approved)
             if rule != c.restrictions or (cap is not None and cap != c.request_budget):
                 c.restrictions = rule
                 if cap is not None:
                     c.request_budget = cap
                 shop.invalidate(db, c)
-            return c.request_budget if c.request_budget is not None else u.budget
+            return active
+
+    def remember_options(self, rows, selection=None):
+        self.state.pop("selection", None)
+        if not rows:
+            self.state.pop("options", None)
+            self.state.pop("suggested", None)
+            return
+        self.state["options"] = [r["id"] for r in rows]
+        self.state["suggested"] = rows[0]["id"]
+        if selection:
+            self.state["selection"] = selection
 
     async def preview(self):
         cart = await self.call("view_cart")
@@ -210,7 +223,7 @@ class Turn:
                 return "What quantity would you like? Enter a number from 1 to 100."
             if edit.action == "swap":
                 return await self.search(
-                    edit.replacement, line["quantity"], replacing=line
+                    edit.replacement, line["quantity"], replacing=line, current=current
                 )
             await self.call(
                 "add_to_cart",
@@ -219,8 +232,7 @@ class Turn:
                 quantity=edit.amount,
             )
             if edit.action == "remove":
-                self.state.pop("suggested", None)
-                self.state.pop("options", None)
+                self.remember_options([])
                 return f"Removed {line['name']} from your cart."
             return await self.preview()
         cap = budget(t)
@@ -287,8 +299,7 @@ class Turn:
                         return (
                             "No matching alternatives found for your previous dinner."
                         )
-                    self.state["suggested"] = rows[0]["id"]
-                    self.state["options"] = [r["id"] for r in rows]
+                    self.remember_options(rows)
                     self.send("alternatives", rows)
                     return (
                         "Alternatives to "
@@ -313,38 +324,59 @@ class Turn:
                 if not offered:
                     return "Which dish? Ask me to show options first."
                 return "Which suggestion should I add? Choose one of the options by position."
-            await self.call("add_to_cart", dish_id=offered[pos], quantity=1)
+            kwargs = (
+                {"selection": self.state["selection"]}
+                if "selection" in self.state
+                else {}
+            )
+            await self.call("add_to_cart", dish_id=offered[pos], quantity=1, **kwargs)
+            self.state.pop("selection", None)
             return await self.preview()
-        active = self.constrain(
-            limits(t),
-            cap,
-            less_spicy=t in ("make it less spicy", "make that less spicy"),
-        )
+        if t.removeprefix("please ").removesuffix(" please") in (
+            "make it less spicy",
+            "make that less spicy",
+        ):
+            return await self.search(
+                t, 1, similar=True, current=await self.call("view_cart")
+            )
         if t.startswith("compare "):
             indexes = [ORDINALS[w] for w in t.split() if w in ORDINALS]
             if len(indexes) < 2 or max(indexes) >= len(offered):
                 return "Which two previous suggestions should I compare?"
+            extra = limits(t)
+            selection = self.state.get("selection", {})
+            if cap is not None or any(extra.values()):
+                self.constrain(extra, cap)
             with transaction() as db:
                 u = shop.user(db, self.uid)
                 c = shop.cart(db, u)
+                active = c.request_budget if c.request_budget is not None else u.budget
+                if selection and selection["cart_version"] != c.version:
+                    self.remember_options([])
+                    return "Your cart changed. Shall I search again?"
+                rule = combine(
+                    c.restrictions,
+                    selection,
+                    less_spicy=selection.get("less_spicy", False),
+                )
                 selections = [
                     i
                     for d, i in find.records(db, u, [offered[j] for j in indexes])
-                    if not find.excluded(d, i, u, c.restrictions, active)
+                    if not find.excluded(d, i, u, rule, active)
                 ]
             if len(selections) < 2:
                 return "The earlier choices no longer match. Shall I search again?"
             self.send("recommendations", selections)
-            self.state["options"] = [i["id"] for i in selections]
-            self.state["suggested"] = selections[0]["id"]
+            self.remember_options(selections, selection)
             return " · ".join(
                 f"{i['name']} ₹{i['price']} ({i['eta_minutes']} min)"
                 for i in selections
             )
+        self.constrain(limits(t), cap)
         similar = bool(re.search("similar|ki jagah|less spicy|sasta|cheaper", t))
         return await self.search(t, quantity(t), similar=similar)
 
-    async def search(self, t, qty, *, similar=False, replacing=None):
+    async def search(self, t, qty, *, similar=False, replacing=None, current=None):
         # A swap searches only its destination. The source is already a cart ID.
         with transaction() as db:
             names = {
@@ -382,12 +414,23 @@ class Turn:
         ):
             self.send("clarification", {})
             return "What dish or cuisine would you like?"
-        active = self.constrain(
-            args, budget(t), less_spicy=replacing is not None and "less spicy" in t
-        )
-        self.state["filters"] = args
-        self.state["quantity"] = qty
-        results = await self.call("search_restaurants", **args)
+        # Swaps and milder suggestions are speculative. The first cart write
+        # must include both the selected item and its proposed limits.
+        selection = None
+        cap = budget(t)
+        if current is not None:
+            active = proposed_budget(current["budget"], cap)
+            milder = "less spicy" in t
+            if milder:
+                args.pop("min_spice_level", None)
+            selection = {k: v for k, v in args.items() if k in CartLimits.model_fields}
+            selection.update(cart_version=current["version"], less_spicy=milder)
+        else:
+            active = self.constrain(args, cap)
+        search_args = args.copy()
+        if selection and selection["less_spicy"]:
+            search_args["less_spicy"] = True
+        results = await self.call("search_restaurants", **search_args)
         choices = [
             d
             for r in results["restaurants"]
@@ -395,9 +438,10 @@ class Turn:
             if d["available"] and (not replacing or d["id"] != replacing["id"])
         ]
         if not choices:
-            self.state.pop("suggested", None)
-            self.state.pop("options", None)
+            self.remember_options([])
             self.send("refusal", {"reason": "no_match"})
+            if selection:
+                return "No match fits those limits. Your cart is unchanged. Try a different dish?"
             from ..planning_types import Browse
 
             with transaction(True) as db:
@@ -419,19 +463,19 @@ class Turn:
             if other.get("dishes"):
                 options = other["dishes"][:3]
                 self.send("alternatives", options)
-                self.state["options"] = [i["id"] for i in options]
-                self.state["suggested"] = options[0]["id"]
+                self.remember_options(options)
                 return "No exact match is available with those limits. Here are different options within the active restrictions. Would you like one instead?"
 
             return "No matching dish is available with your current filters. Would you like a different dish?"
         choices.sort(key=lambda i: (i["price"], -i["rating"], i["eta_minutes"]))
-        c = await self.call("view_cart")
+        c = current if current is not None else await self.call("view_cart")
         remaining = (
             None
             if active is None
             else active - c["total"] + (replacing["subtotal"] if replacing else 0)
         )
         if remaining is not None and choices[0]["price"] * qty > remaining:
+            self.remember_options([])
             cost = choices[0]["price"] * qty
             self.send("refusal", {"reason": "budget"})
             return f"{qty} would cost at least ₹{cost}. You have ₹{remaining} left. Change the quantity or budget?"
@@ -477,21 +521,41 @@ class Turn:
             )
             for i, d in enumerate(choices[:3]):
                 choices[i] = find.score(d, preferences, remaining, taste, learned)
-        self.state["suggested"] = choices[0]["id"]
-        self.state["options"] = [i["id"] for i in choices[:3]]
-        if (
+        show_options = (
             re.search(
                 r"\b(suggest|show|find|options|batao|recommendations|recommend)\b", t
             )
             or similar
             or "allergic" in t
             or re.search(r"\b(dikhao|dakhav|sujhao)\b", t)
-        ):
+        )
+        if show_options and replacing:
+            self.remember_options([])
+            self.send("clarification", {})
+            return "Which dish should replace it? Please name the replacement and any limits."
+        if not show_options:
+            self.remember_options([])
+            kwargs = (
+                {
+                    "replace_id": replacing["id"],
+                    "request_budget": cap,
+                    "selection": selection,
+                }
+                if replacing
+                else {}
+            )
+            await self.call(
+                "add_to_cart", dish_id=choices[0]["id"], quantity=qty, **kwargs
+            )
+        self.state["filters"] = args
+        self.state["quantity"] = qty
+        if show_options:
+            self.remember_options(choices[:3], selection)
             self.send("recommendations", choices[:3])
+            if selection and c["items"] and c["limits"].get("min_spice_level", 0) > 2:
+                return "Here are milder options. Your cart is unchanged. To replace a dish, say “swap item 1 for something less spicy”."
             return "These options match the recorded filters. Which would you like?"
-        self.state["options"] = self.state["options"][:1]
-        kwargs = {"replace_id": replacing["id"]} if replacing else {}
-        await self.call("add_to_cart", dish_id=choices[0]["id"], quantity=qty, **kwargs)
+        self.remember_options(choices[:1])
         self.send("recommendations", choices[:1])
         return await self.preview()
 

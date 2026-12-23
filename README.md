@@ -23,11 +23,11 @@ Select **Try a demo**. The first visit after an idle period can take about a min
 | Feature status | Verification |
 |---|---|
 | Streamable HTTP `/mcp` and `POST /api/eval/token` | All eight tools exercised with the official Python MCP client |
-| Catalogue, cart, confirmations and tracking | 94 automated tests passed, including 28 chat editing cases |
+| Catalogue, cart, confirmations and tracking | 108 automated tests passed locally, including 28 chat edit and 14 swap safety cases |
 | Discovery, group planning, budget and wallet | Desktop, tablet and mobile Chromium checks passed |
 | Organizer scenarios | 34 of 40 passed in rule-based mode. [Six cases remain unresolved](PROJECT_AUDIT.md) |
 | Live Groq and Gemini requests | Unverified. Tests used intercepted provider responses |
-| Hosting | Free Render preview tested on 22 December 2026. Persistent storage and availability through 31 January 2027 remain outstanding |
+| Hosting | Free Render preview rechecked on 23 December 2026 at revision `208486e`. The new swap safeguards are pending deployment. Persistent storage and availability through 31 January 2027 remain outstanding |
 
 ## Setup from a public clone
 
@@ -55,7 +55,7 @@ Open [the dashboard](http://127.0.0.1:8000) and check [catalogue readiness](http
 |---|---|
 | Feature inventory, known gaps and test status | [Features](ADVANCED_FEATURES.md) · [Audit](PROJECT_AUDIT.md) |
 | Implementation and trade-offs | [Architecture](ARCHITECTURE.md) · [Algorithms](ALGORITHMS.md) |
-| Reproduce the 94 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
+| Reproduce the 108 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
 | Baseline and advanced results | [Innovation report](INNOVATION_REPORT.md) · [Raw results](evals/advanced.json) |
 | Getting started and hosting | [Windows](WINDOWS_SETUP.md) · [Deployment notes](DEPLOYMENT.md) |
 | Present or study the build | [Three-minute demo](DEMO.md) · [Walkthrough](WALKTHROUGH.md) · [50 questions](INTERVIEW.md) · [AI assistance](AI_USAGE_LOG.md) |
@@ -176,14 +176,16 @@ curl.exe -X POST http://127.0.0.1:8000/api/eval/token -H "Content-Type: applicat
 
 | Name | Inputs and behaviour |
 |---|---|
-| `search_restaurants` | Optional `city`, `cuisine`, `restaurant_name`, `dish_name`, `diet`, `exclude_allergens`, `min_price`, `max_price`, `min_rating`, `min_spice_level`, `max_spice_level`, `max_eta_minutes`, `open_only`, `limit`. Rating checks both restaurant and dish |
+| `search_restaurants` | Optional `city`, `cuisine`, `restaurant_name`, `dish_name`, `diet`, `exclude_allergens`, `min_price`, `max_price`, `min_rating`, `min_spice_level`, `max_spice_level`, `max_eta_minutes`, `open_only`, `limit`. Rating checks both restaurant and dish. Optional `less_spicy` previews mild choices |
 | `get_menu` | `restaurant_id`, for example R001, and optional dish filters. Look under `restaurants[].dishes`. Check `available` |
-| `add_to_cart` | `dish_id`, for example D0001, `quantity` 1–100, `operation` add/set/remove, optional `request_budget` or `replace_id`. Prices come from storage |
+| `add_to_cart` | `dish_id`, for example D0001, `quantity` 1–100, `operation` add/set/remove, optional `request_budget`, `replace_id` and `selection`. Prices come from storage |
 | `view_cart` | No arguments. Items, line totals, ETA, constraints and budget |
 | `preview_order` | No arguments. Returns address, line summary, expiry, `confirmation_id` and `high_value_required` |
 | `place_order` | Supply the preview ID only after the human approves. Above ₹2,000 obtain a second approval and pass `high_value_ack: true` |
 | `track_order` | `order_id` returns the owned timeline and estimated delivery minutes |
 | `cancel_order` | `order_id` cancels an eligible owned order |
+
+In the 23 December source, `search_restaurants(less_spicy=true)` can show levels 0–2 without changing the cart. For a swap, send `add_to_cart` the chosen `dish_id`, original `replace_id`, quantity and a `selection` object with `cart_version` from `view_cart`. It accepts optional `less_spicy`, `diet`, `exclude_allergens`, `min_spice_level`, `max_spice_level` and `max_eta_minutes`. Keep `request_budget` at the top level. The server rejects stale selections and checks the entire cart before saving. The live preview predates both optional inputs.
 
 Read `structuredContent.ok`. Domain failures include `error.code` and `error.message`. SDK schema failures use `isError`. An external client's acknowledgement cannot establish human consent by itself.
 
@@ -224,12 +226,12 @@ Run `python -m evals.run_evals --require-ai` only after configuring a provider a
 | Success | 34 of 40, 85.0% |
 | Observed constraint violations | 0 under the implemented checks |
 | Mean tool calls | 3.10 per case including follow-up confirmations |
-| Mean elapsed time | 0.289 seconds in the archived run, 0.266 seconds in the 22 December replay |
+| Mean elapsed time | 0.289 seconds in the archived run, 0.276 seconds in the 23 December replay |
 | Outcomes | 17 verified orders after approval, 6 clarifications and 17 refusals, including 6 failed requests |
 | LLM tokens and cost | No live model run. No inference cost measured |
-| Automated tests | 94 passed locally on Python 3.12 |
+| Automated tests | 108 passed locally on Python 3.12 |
 
-The archived results below are from 21 December. The [22 December replay](TESTING.md#cart-edit-checks-on-22-december-2026) matched each scenario on every field except elapsed time.
+The archived results below are from 21 December. The [23 December replay](TESTING.md#swap-safety-checks-on-23-december-2026) matched each scenario on every field except elapsed time.
 
 [Result JSON](evals/results.json) · [CSV](evals/results.csv) · [Detailed report](evals/report.md)
 
@@ -255,7 +257,7 @@ Additional authenticated planning routes are listed in [Architecture](ARCHITECTU
 
 ## AI usage log
 
-OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration and representative dish imagery. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. On 22 December, Codex also reproduced incorrect removals, revised the chat editing logic and added regression tests. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
+OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration and representative dish imagery. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. On 22 December, Codex also reproduced incorrect removals, revised the chat editing logic and added regression tests. On 23 December, Codex fixed partial cart changes on failed swaps and tested the revised source locally and the older preview remotely. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
 
 ## Protecting private files
 

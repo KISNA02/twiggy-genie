@@ -53,9 +53,9 @@ def dish_info(d, r, u):
     }
 
 
-def search(db, u, f, restaurant_id=None):
+def search(db, u, f, restaurant_id=None, *, less_spicy=False):
     c = cart(db, u)
-    restrictions = combine(c.restrictions, f.model_dump())
+    restrictions = combine(c.restrictions, f.model_dump(), less_spicy=less_spicy)
     q = select(Restaurant, Dish).join(Dish).order_by(Restaurant.id, Dish.id)
     if restaurant_id:
         require(
@@ -182,9 +182,28 @@ def validate(s):
     )
 
 
-def edit(db, u, e):
+def edit(db, u, e, *, selection=None):
     c = cart(db, u)
     items = c.items.copy()
+    if selection is not None:
+        require(e.operation == "add", "arguments", "Choose a dish to add or swap.")
+        require(
+            c.version == selection.cart_version,
+            "changed",
+            "Your cart changed. Please choose again.",
+            409,
+        )
+        if selection.less_spicy and items and not e.replace_id:
+            require(
+                c.restrictions.get("min_spice_level", 0) <= 2,
+                "constraints",
+                "To replace a spicy item, say “swap item 1 for something less spicy”.",
+            )
+        c.restrictions = combine(
+            c.restrictions,
+            selection.model_dump(exclude_defaults=True),
+            less_spicy=selection.less_spicy,
+        )
     if c.restrictions.get("assigned"):
         require(
             e.operation == "remove",

@@ -38,6 +38,16 @@ On revision `6f138aa`, 19 of the first 20 new cases failed. The previous code re
 
 The unchanged project evaluation script replayed all 40 messages against a local demo server with a separate SQLite database. It recorded 34 passes, zero detected constraint violations, 3.10 mean calls and 0.266 mean seconds. Cases 5, 6, 15, 20, 29 and 34 still failed. Every per-case value except elapsed time matched the archived results. The new regression cases are separate from the organizer score. Neither live model inference nor public reachability was tested.
 
+## Swap safety checks on 23 December 2026
+
+Run `python -m pytest -q backend/tests/test_swap_safety.py`. On `5f6f261`, seven of the first eight checks failed. Browsing milder options changed a spicy cart, “make that less spicy” could keep conflicting spice limits, and an unavailable or unaffordable replacement could change the budget or filters. The existing budget increase check passed.
+
+All 14 final cases passed. The tests compare the full cart across failed requests and check the version, new limits, existing exclusions and previous confirmation after a successful swap. They also cover comparisons, changed carts, direct MCP inputs and the case where a second spicy dish prevents a mild swap. The idli test expects `no_match` because the existing spice minimum filters out the candidates before price is checked. A separate ₹1 case reaches the budget check.
+
+The full Python 3.12 suite passed 108 tests with one existing Pydantic warning about the lifespan annotation. Ruff passed on the six changed Python files. A separate preview-mode instance with a fresh SQLite file passed the eight-tool SDK flow and the desktop and mobile checks using headless Chromium 158.
+
+The unchanged local evaluation runner replayed all 40 cases in demo mode. It recorded 34 passes, zero detected constraint violations, a mean of 3.10 calls and 0.276 seconds per case. Cases 5, 6, 15, 20, 29 and 34 still failed. All per-case fields except elapsed time matched the archived JSON. The 14 new cases are separate from that score. No live model or remote organizer evaluation ran.
+
 ## Evaluation files
 
 The runner writes its latest output over report.md, results.csv and results.json inside evals. The saved baseline.json was produced on the original revision in the same environment. Archive reports before re-running. The advanced runner writes advanced.json and expects demo mode. A model run requires explicit provider configuration. `--require-ai` on the original runner stops if no model is configured.
@@ -58,5 +68,9 @@ On 22 December 2026, Render marked [revision 208486e](https://github.com/KISNA02
 | Browser | Fresh non-persistent Chromium contexts passed at 390 and 1340 pixels. The checks included mobile demo entry, desktop signup and login, a missing-item clarification, quantity change, preview, explicit confirmation, tracking, cancellation and menu search |
 
 For the remote checks, the test clients used the workspace HTTPS proxy with certificate verification. Chromium used a temporary trust store for the workspace proxy. Browser timeouts were increased to accommodate network latency. No proxy settings were added to the deployed service.
+
+On 23 December 2026 the same deployed revision passed a repeat of the public home and readiness requests, anonymous profile denial, both MCP authorization checks, disposable token issuance and the eight-tool order and cancellation flow. Fresh, non-persistent mobile and desktop Chromium contexts also passed. The test machine used a temporary browser trust store for its HTTPS proxy. The Render log query returned no error entries during the checks. The metrics query returned no request or latency samples, so these checks establish individual successes only.
+
+Automatic deployment is off. The 23 December swap changes have only been verified locally. A manual redeployment resets the free service's temporary SQLite data and sessions.
 
 The 34/40 result is a local evaluation. No remote organizer score is reported. These checks do not establish durability or future uptime.

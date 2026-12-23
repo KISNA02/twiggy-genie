@@ -144,6 +144,14 @@ The model has two registered choices in the provider request, `search_restaurant
 
 Cart positions are one-based and refer to the order returned by `view_cart`. Only a unique whole-word phrase or a valid position selects a line. A pronoun requires a single cart line. After showing a numbered list, the conversation remembers its version for the next turn. A changed version triggers a fresh list before an edit. The cart read and the MCP write are separate requests. This check catches intervening changes between turns, while the final checkout transaction still revalidates the full snapshot.
 
+### Chat swaps and milder suggestions
+
+A chat swap uses the source ID, quantity and version from one `view_cart` response. `proposed_budget` checks the requested cap without writing it. When asked for less spice, `search_restaurants` works on a copy of the cart rules, drops only their spice minimum and caps spice at 2 or the existing lower maximum. `combine` retains diet, allergens, time limits and group assignments. A suggestion can be compared before any cart change.
+
+For a selected dish, `add_to_cart` accepts an optional typed `selection`. Within the SQLite writer transaction, `commerce.edit` checks the version, merges the proposed limits with the current ones, verifies the budget and changes the lines. Validation covers every remaining item. A failure rolls back the budget, rules, items, version and preview invalidation together. A successful swap advances the version once. Older clients can still use the original arguments. The version guard applies when the caller supplies `selection`.
+
+A chat message other than approval ends the pending chat confirmation even on a failed swap. This is separate from the database version check on an independently issued preview.
+
 ## Confirmation sequence
 
 ```mermaid
