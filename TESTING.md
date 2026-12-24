@@ -48,6 +48,23 @@ The full Python 3.12 suite passed 108 tests with one existing Pydantic warning a
 
 The unchanged local evaluation runner replayed all 40 cases in demo mode. It recorded 34 passes, zero detected constraint violations, a mean of 3.10 calls and 0.276 seconds per case. Cases 5, 6, 15, 20, 29 and 34 still failed. All per-case fields except elapsed time matched the archived JSON. The 14 new cases are separate from that score. No live model or remote organizer evaluation ran.
 
+## Evaluation coverage on 24 December 2026
+
+Run `python -m pytest -q backend/tests/test_evaluation.py` to test the runner itself. The tests use disposable accounts and a temporary database. They change selected responses or in-memory copies of catalogue facts to simulate defects. The original files stay untouched.
+
+The previous runner at `00cb498` failed 18 of the first 19 new tests. It skipped the last card of a deliberately unsafe alternative list and could send “Yes, confirm” after a preview with a different quantity. The normal two-approval path passed. Further tests covered inconsistent labels, a simultaneous refusal and preview, and an incorrect order total. All 22 final checks passed.
+
+| Check | Evidence |
+|---|---|
+| Local setup | Python 3.12, demo provider, one worker, fresh SQLite database and original private inputs |
+| Full suite | 130 passed. One existing Pydantic settings warning concerns the lifespan annotation. Ruff checks passed on all three changed Python files |
+| Before and after | Both replays scored 34/40. The 40 case records match on all previous fields except elapsed time. The updated run averaged 3.10 tool calls and 0.329 seconds per case |
+| Fallback choices | 45 cards across 15 requests. Eleven cases allowed a refusal or a safe alternative. Four still failed their original requests. Two further failures had no alternative |
+| Checkout | 17 simulated orders matched their approved carts. The high-value scenario in the original set still failed to produce a qualifying preview. A separate test exercised a successful two-approval order |
+| Runtime | The eight-tool SDK test and both Chromium flows passed locally. The model-required command stopped in demo mode as expected |
+
+The JSON and CSV store the count in `alternatives` for each case. The total counts appearances, so a dish displayed twice counts twice. The runner compares records with the supplied catalogue and uses the application's allergen vocabulary. It cannot verify ingredients beyond that evidence. The measured zero violations apply only to the checks run.
+
 ## Evaluation files
 
 The runner writes its latest output over report.md, results.csv and results.json inside evals. The saved baseline.json was produced on the original revision in the same environment. Archive reports before re-running. The advanced runner writes advanced.json and expects demo mode. A model run requires explicit provider configuration. `--require-ai` on the original runner stops if no model is configured.
@@ -70,6 +87,8 @@ On 22 December 2026, Render marked [revision 208486e](https://github.com/KISNA02
 For the remote checks, the test clients used the workspace HTTPS proxy with certificate verification. Chromium used a temporary trust store for the workspace proxy. Browser timeouts were increased to accommodate network latency. No proxy settings were added to the deployed service.
 
 On 23 December 2026 the same deployed revision passed a repeat of the public home and readiness requests, anonymous profile denial, both MCP authorization checks, disposable token issuance and the eight-tool order and cancellation flow. Fresh, non-persistent mobile and desktop Chromium contexts also passed. The test machine used a temporary browser trust store for its HTTPS proxy. The Render log query returned no error entries during the checks. The metrics query returned no request or latency samples, so these checks establish individual successes only.
+
+On 24 December 2026, Render still reported `208486e` live on the free plan. The home page and readiness check returned 200. Anonymous profile requests and unauthenticated or invalid MCP requests returned 401. A disposable token unlocked all eight tools and a simulated order through cancellation. The 390 and 1340 pixel Chromium journeys passed in separate fresh contexts. One readiness request took about 26 seconds. The Render query found no error entries during the checks and returned no HTTP traffic or latency samples. Remaining workspace allowances were unavailable.
 
 Automatic deployment is off. The 23 December swap changes have only been verified locally. A manual redeployment resets the free service's temporary SQLite data and sessions.
 

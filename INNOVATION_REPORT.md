@@ -18,7 +18,7 @@ Run locally with Python 3.12, Node 24, SQLite, default 30 km/h, one FastAPI work
 | Mean tools per scenario | 3.10 | 3.10 |
 | Mean elapsed seconds per scenario | 0.246 | 0.289 |
 
-The new run averaged 43 ms longer. One replay per build cannot identify a cause or establish a trend. The original runner keeps its scoring and counts only its own evaluated events. Separately labelled alternatives do not earn credit for an exact request. See [baseline](evals/baseline.json), [current run](evals/results.json) and [all six misses](PROJECT_AUDIT.md).
+The new run averaged 43 ms longer. One replay per build cannot identify a cause or establish a trend. The original runner keeps its scoring and counts only its own evaluated events. Separately labelled alternatives do not earn credit for an exact request. See [baseline](evals/baseline.json), [21 December run](https://github.com/KISNA02/twiggy-genie/blob/00cb49898b5fc494cf68dc7fc9b9dcd57cf3d01c/evals/results.json) and [all six misses](PROJECT_AUDIT.md).
 
 ### Additional benchmark
 

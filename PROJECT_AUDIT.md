@@ -15,7 +15,7 @@ The source contains 120 restaurants in six cities, 3,000 dishes and 25 menu entr
 | 15 and 29 | No chicken biryani in Delhi or Pune | Offer different dishes for approval where possible |
 | 20 and 34 | No Desserts restaurant in Mumbai or Hyderabad | No fabricated dessert, price or delivery city |
 
-The baseline and upgraded replays fail these same six cases. The unchanged test harness distinguishes fulfilment from a safe refusal. The harness does not cover every possible chat interpretation. Additional tests check the separately emitted fallback options.
+The baseline and 24 December replays fail the same six cases. The revised evaluator checked 45 fallback cards in 15 cases. Four of the six failures offered alternatives. A safe fallback cannot fulfil an exact request. The evaluator checks the specific scenario expectations and does not cover every possible chat interpretation.
 
 ## Operational boundaries
 

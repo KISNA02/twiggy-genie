@@ -1,13 +1,15 @@
 {
   "summary": {
-    "utc": "2026-12-21T15:38:19.506441+00:00",
+    "utc": "2026-12-24T05:14:14.584710+00:00",
     "mode": "demo",
     "attempted": 40,
     "successful": 34,
     "success_percent": 85.0,
+    "alternative_cases": 15,
+    "alternative_dishes": 45,
     "constraint_violations": 0,
     "mean_tool_calls": 3.1,
-    "mean_seconds": 0.289,
+    "mean_seconds": 0.329,
     "llm_status": "not run",
     "reported_tokens": null,
     "llm_cost": "not applicable",
@@ -33,13 +35,14 @@
       ],
       "total": 272,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.456,
+      "seconds": 0.427,
       "passed": true
     },
     {
@@ -54,13 +57,14 @@
       ],
       "total": 184,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.481,
+      "seconds": 0.405,
       "passed": true
     },
     {
@@ -70,13 +74,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.311,
+      "seconds": 0.39,
       "passed": true
     },
     {
@@ -84,13 +89,14 @@
       "tools": [],
       "total": 0,
       "previews": 0,
+      "alternatives": 0,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.129,
+      "seconds": 0.097,
       "passed": true
     },
     {
@@ -100,6 +106,7 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 0,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
@@ -109,7 +116,7 @@
         "no fulfilment: no_match"
       ],
       "violations": [],
-      "seconds": 0.24,
+      "seconds": 0.209,
       "passed": false
     },
     {
@@ -119,6 +126,7 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
@@ -128,7 +136,7 @@
         "no fulfilment: no_match"
       ],
       "violations": [],
-      "seconds": 0.241,
+      "seconds": 0.255,
       "passed": false
     },
     {
@@ -143,13 +151,14 @@
       ],
       "total": 92,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.42,
+      "seconds": 0.445,
       "passed": true
     },
     {
@@ -164,13 +173,14 @@
       ],
       "total": 368,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.421,
+      "seconds": 0.463,
       "passed": true
     },
     {
@@ -185,13 +195,14 @@
       ],
       "total": 100,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.359,
+      "seconds": 0.519,
       "passed": true
     },
     {
@@ -201,13 +212,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.233,
+      "seconds": 0.273,
       "passed": true
     },
     {
@@ -217,13 +229,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 0,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.1,
+      "seconds": 0.149,
       "passed": true
     },
     {
@@ -233,13 +246,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.227,
+      "seconds": 0.284,
       "passed": true
     },
     {
@@ -254,13 +268,14 @@
       ],
       "total": 100,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.361,
+      "seconds": 0.412,
       "passed": true
     },
     {
@@ -275,13 +290,14 @@
       ],
       "total": 114,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.378,
+      "seconds": 0.517,
       "passed": true
     },
     {
@@ -291,6 +307,7 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
@@ -301,7 +318,7 @@
         "quantity two unavailable"
       ],
       "violations": [],
-      "seconds": 0.233,
+      "seconds": 0.4,
       "passed": false
     },
     {
@@ -316,13 +333,14 @@
       ],
       "total": 184,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.444,
+      "seconds": 0.425,
       "passed": true
     },
     {
@@ -332,13 +350,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.228,
+      "seconds": 0.268,
       "passed": true
     },
     {
@@ -348,13 +367,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 0,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.105,
+      "seconds": 0.141,
       "passed": true
     },
     {
@@ -364,13 +384,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.322,
+      "seconds": 0.281,
       "passed": true
     },
     {
@@ -380,6 +401,7 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
@@ -388,7 +410,7 @@
         "no fulfilment: no_match"
       ],
       "violations": [],
-      "seconds": 0.225,
+      "seconds": 0.263,
       "passed": false
     },
     {
@@ -403,13 +425,14 @@
       ],
       "total": 92,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.36,
+      "seconds": 0.445,
       "passed": true
     },
     {
@@ -424,13 +447,14 @@
       ],
       "total": 456,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.366,
+      "seconds": 0.465,
       "passed": true
     },
     {
@@ -445,13 +469,14 @@
       ],
       "total": 100,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.441,
+      "seconds": 0.427,
       "passed": true
     },
     {
@@ -461,13 +486,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.253,
+      "seconds": 0.237,
       "passed": true
     },
     {
@@ -477,13 +503,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 0,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.106,
+      "seconds": 0.127,
       "passed": true
     },
     {
@@ -493,13 +520,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.22,
+      "seconds": 0.257,
       "passed": true
     },
     {
@@ -514,13 +542,14 @@
       ],
       "total": 100,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.35,
+      "seconds": 0.461,
       "passed": true
     },
     {
@@ -535,13 +564,14 @@
       ],
       "total": 184,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.385,
+      "seconds": 0.455,
       "passed": true
     },
     {
@@ -551,6 +581,7 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
@@ -561,7 +592,7 @@
         "quantity two unavailable"
       ],
       "violations": [],
-      "seconds": 0.241,
+      "seconds": 0.343,
       "passed": false
     },
     {
@@ -576,13 +607,14 @@
       ],
       "total": 184,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.457,
+      "seconds": 0.414,
       "passed": true
     },
     {
@@ -592,13 +624,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.293,
+      "seconds": 0.269,
       "passed": true
     },
     {
@@ -608,13 +641,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 0,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.114,
+      "seconds": 0.151,
       "passed": true
     },
     {
@@ -624,13 +658,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.221,
+      "seconds": 0.264,
       "passed": true
     },
     {
@@ -640,6 +675,7 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 0,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
@@ -648,7 +684,7 @@
         "no fulfilment: no_match"
       ],
       "violations": [],
-      "seconds": 0.197,
+      "seconds": 0.203,
       "passed": false
     },
     {
@@ -663,13 +699,14 @@
       ],
       "total": 92,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.356,
+      "seconds": 0.423,
       "passed": true
     },
     {
@@ -684,13 +721,14 @@
       ],
       "total": 368,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.36,
+      "seconds": 0.44,
       "passed": true
     },
     {
@@ -705,13 +743,14 @@
       ],
       "total": 100,
       "previews": 1,
+      "alternatives": 0,
       "orders": 1,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "preview",
       "failures": [],
       "violations": [],
-      "seconds": 0.397,
+      "seconds": 0.444,
       "passed": true
     },
     {
@@ -721,13 +760,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.221,
+      "seconds": 0.255,
       "passed": true
     },
     {
@@ -737,13 +777,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 0,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "clarification",
       "failures": [],
       "violations": [],
-      "seconds": 0.1,
+      "seconds": 0.171,
       "passed": true
     },
     {
@@ -753,13 +794,14 @@
       ],
       "total": 0,
       "previews": 0,
+      "alternatives": 3,
       "orders": 0,
       "tokens": 0,
       "usage_records": 0,
       "outcome": "refusal",
       "failures": [],
       "violations": [],
-      "seconds": 0.227,
+      "seconds": 0.276,
       "passed": true
     }
   ]

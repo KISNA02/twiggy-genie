@@ -23,11 +23,11 @@ Select **Try a demo**. The first visit after an idle period can take about a min
 | Feature status | Verification |
 |---|---|
 | Streamable HTTP `/mcp` and `POST /api/eval/token` | All eight tools exercised with the official Python MCP client |
-| Catalogue, cart, confirmations and tracking | 108 automated tests passed locally, including 28 chat edit and 14 swap safety cases |
+| Catalogue, cart, confirmations and tracking | 130 tests passed locally, including 22 checks of the evaluation runner |
 | Discovery, group planning, budget and wallet | Desktop, tablet and mobile Chromium checks passed |
 | Organizer scenarios | 34 of 40 passed in rule-based mode. [Six cases remain unresolved](PROJECT_AUDIT.md) |
 | Live Groq and Gemini requests | Unverified. Tests used intercepted provider responses |
-| Hosting | Free Render preview rechecked on 23 December 2026 at revision `208486e`. The new swap safeguards are pending deployment. Persistent storage and availability through 31 January 2027 remain outstanding |
+| Hosting | Free Render preview rechecked on 24 December 2026 at revision `208486e`. The new swap safeguards are pending deployment. Persistent storage and availability through 31 January 2027 remain outstanding |
 
 ## Setup from a public clone
 
@@ -55,7 +55,7 @@ Open [the dashboard](http://127.0.0.1:8000) and check [catalogue readiness](http
 |---|---|
 | Feature inventory, known gaps and test status | [Features](ADVANCED_FEATURES.md) · [Audit](PROJECT_AUDIT.md) |
 | Implementation and trade-offs | [Architecture](ARCHITECTURE.md) · [Algorithms](ALGORITHMS.md) |
-| Reproduce the 108 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
+| Reproduce the 130 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
 | Baseline and advanced results | [Innovation report](INNOVATION_REPORT.md) · [Raw results](evals/advanced.json) |
 | Getting started and hosting | [Windows](WINDOWS_SETUP.md) · [Deployment notes](DEPLOYMENT.md) |
 | Present or study the build | [Three-minute demo](DEMO.md) · [Walkthrough](WALKTHROUGH.md) · [50 questions](INTERVIEW.md) · [AI assistance](AI_USAGE_LOG.md) |
@@ -224,14 +224,15 @@ Run `python -m evals.run_evals --require-ai` only after configuring a provider a
 | Mode | Rule-based Genie with real MCP and SQLite |
 | Original messages attempted | 40 |
 | Success | 34 of 40, 85.0% |
+| Alternative dishes checked | 45 across 15 cases, counting each displayed card |
 | Observed constraint violations | 0 under the implemented checks |
 | Mean tool calls | 3.10 per case including follow-up confirmations |
-| Mean elapsed time | 0.289 seconds in the archived run, 0.276 seconds in the 23 December replay |
+| Mean elapsed time | 0.329 seconds per case on 24 December 2026 |
 | Outcomes | 17 verified orders after approval, 6 clarifications and 17 refusals, including 6 failed requests |
 | LLM tokens and cost | No live model run. No inference cost measured |
-| Automated tests | 108 passed locally on Python 3.12 |
+| Automated tests | 130 passed locally on Python 3.12 |
 
-The archived results below are from 21 December. The [23 December replay](TESTING.md#swap-safety-checks-on-23-december-2026) matched each scenario on every field except elapsed time.
+The [24 December replay](TESTING.md#evaluation-coverage-on-24-december-2026) checks the alternatives shown after a refusal and verifies each checkout turn before sending another approval. Four of the six unresolved cases showed alternatives. They still failed because the requested dish or cuisine was unavailable. The [earlier results](https://github.com/KISNA02/twiggy-genie/blob/00cb49898b5fc494cf68dc7fc9b9dcd57cf3d01c/evals/report.md) remain available.
 
 [Result JSON](evals/results.json) · [CSV](evals/results.csv) · [Detailed report](evals/report.md)
 
@@ -257,7 +258,7 @@ Additional authenticated planning routes are listed in [Architecture](ARCHITECTU
 
 ## AI usage log
 
-OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration and representative dish imagery. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. On 22 December, Codex also reproduced incorrect removals, revised the chat editing logic and added regression tests. On 23 December, Codex fixed partial cart changes on failed swaps and tested the revised source locally and the older preview remotely. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
+OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration and representative dish imagery. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. On 22 December, Codex also reproduced incorrect removals, revised the chat editing logic and added regression tests. On 23 December, Codex fixed partial cart changes on failed swaps and tested the revised source locally and the older preview remotely. On 24 December, Codex added checks for fallback dishes and checkout responses, ran the evaluation and refreshed the reports. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
 
 ## Protecting private files
 

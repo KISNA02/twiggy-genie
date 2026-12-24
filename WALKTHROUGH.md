@@ -32,6 +32,7 @@ A short interview introduction is “I’m presenting a conversational ordering 
 | `backend/app/agent/cart_edits.py` | `parse_edit`, `resolve_line`, `ask_for_line` | Recognizes one cart command, looks for exactly one matching line and shows numbered choices when the target is unclear |
 | `backend/app/agent/genie.py` | `Turn.run`, `call`, `search`, `preview`, `stream` | Chooses the next action, calls the real MCP client, checks approval timing and streams factual results |
 | `evals/run_evals.py` | `chat`, `evaluate`, `run` | Starts a fresh account per case, feeds original text to the service and checks state before and after confirmation |
+| `evals/checks.py` | `check_menu`, `preview_matches`, `second_prompt_matches` | Checks displayed dishes against the catalogue, matches the preview to the cart and verifies the extra approval prompt |
 | `backend/tests` | `conftest.py`, `test_system.py` | Boots a temporary server with an isolated database. Exercises HTTP, MCP, validation and concurrency |
 | `scripts` | `start`, `configure`, `demo_account`, `smoke_test`, `browser_test` | Launches the app, prepares private configuration, verifies demo credentials and tests SDK and browser journeys |
 | `Dockerfile`, `docker-compose.yml`, `render.yaml` | Build stages, volume and runtime variables | Packages the frontend and backend together. The database lives outside the disposable application image |
@@ -74,6 +75,14 @@ For a swap, imagine you have a spicy dosa and ₹900 as your limit. Say “Swap 
 To trace the fix, run `python -m pytest -q backend/tests/test_swap_safety.py`. Start in `Turn.search`, where `proposed_budget` checks a possible limit. Follow `combine` in `guardrails.py` to see which filters are kept. In `commerce.edit`, the version number tells the server whether someone changed the cart during the search. Saving a swap and its limits together means that even a conflict with a second dish undoes the whole edit. Ask for a fresh preview before confirming.
 
 The language model cannot call placement. Exact confirmation words are handled by application code. The preview stores the owner, cart version, profile revision, contents, price, expiration and consumption flags. A writer lock covers the final checks and writes. If two requests arrive simultaneously, the second reads the consumed state. The public MCP interface depends on the external client collecting human approval.
+
+## How to check the evaluator
+
+Imagine asking for pizza without peanuts. The app cannot find a pizza and suggests three other dishes. The old runner could see the refusal and skip the three cards. Now `check_menu` checks each card against the catalogue, diet, allergen exclusions and active limits. A card containing peanuts fails the safety check even when the message says the request was refused. Offering a safe substitute still leaves an exact pizza request unfulfilled.
+
+The runner also acts as a simulated customer. It reads the saved cart and checks the preview before replying. A preview showing two items when the cart has one stops the test, even if the prices add up to the same total. Above ₹2,000 it checks that the first approval left the cart unchanged, placed no order and prompted again for the same total. Finally it compares the order event, saved order and original cart.
+
+To debug a false pass, run `python -m pytest -q backend/tests/test_evaluation.py`. Look at the `change` function in the failing test to see which field was altered. Look for the corresponding check in `evals/checks.py` or `evaluate`. Compare the two lists in the JSON report. `failures` contains every failed check and `violations` contains the safety failures.
 
 ## Actual failures and fixes
 
