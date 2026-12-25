@@ -4,7 +4,8 @@ import argparse
 import os
 import secrets
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+
+from playwright.sync_api import expect, sync_playwright
 
 
 def run(url, mobile=False):
@@ -65,6 +66,11 @@ def run(url, mobile=False):
         say("Order a dosa")
         expect(page.get_by_role("button", name="Yes, confirm")).to_be_visible()
         snap("preview")
+        say("Confirm?")
+        expect(page.locator(".reply").last).to_contain_text("No order was placed")
+        expect(page.get_by_role("button", name="Yes, confirm")).to_have_count(0)
+        say("Preview")
+        expect(page.get_by_role("button", name="Yes, confirm")).to_be_visible()
         say("Remove pizza")
         expect(page.locator(".reply").last).to_contain_text("Which cart item")
         expect(page.locator(".reply").last).to_contain_text("remove item 1")

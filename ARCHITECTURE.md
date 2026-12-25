@@ -114,7 +114,9 @@ Conversation state records filters, quantity, suggested dish and pending confirm
 
 ```mermaid
 flowchart TD
-  Start["Receive one authenticated turn"] --> Yes{"Exact approval phrase?"}
+  Start["Receive one authenticated turn"] --> Unclear{"Uncertain or negated action?"}
+  Unclear -->|Yes| Clarify
+  Unclear -->|No| Yes{"Exact approval phrase?"}
   Yes -->|Yes| Pending{"Displayed preview pending?"}
   Pending -->|No| Ask["Ask for a preview"]
   Pending -->|Yes| High{"Above threshold and first approval?"}
@@ -139,6 +141,8 @@ flowchart TD
   Intent -->|No| Edit["Update cart through MCP"]
   Edit --> Preview["View cart, preview and wait"]
 ```
+
+Before matching a command, `Turn.run` takes the pending preview out of the conversation state and passes the original message to `action_clarification`. A question mark can change “confirm” into a question even when the normalized command text is identical. When the wording is uncertain, the agent drops stale options, emits a clarification and returns before a model request or MCP tool call. The user must obtain a new preview to continue checkout. This also applies between high-value approvals. External MCP clients still collect their own consent.
 
 The model has two registered choices in the provider request, `search_restaurants` and `clarify`. Local checks validate keys, intersect constraints and apply exact dish matches when possible. Model output does not directly authorize an order. The agent bounds its actions to eight MCP tool calls per turn. The browser can separately request direct commerce operations, including resetting the cart. A per-user striped lock serializes turns in this single-process design.
 

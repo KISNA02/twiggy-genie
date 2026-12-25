@@ -87,3 +87,11 @@ The user asked Codex to continue from the latest GitHub revision, improve one ou
 Codex wrote and reviewed `evals/checks.py`, the replay changes in `evals/run_evals.py` and `backend/tests/test_evaluation.py`. It reproduced missed safety checks by altering isolated test responses and in-memory catalogue copies. It separated exact matches from fallback cards, checked preview details and approval turns, and added comparisons of reported and stored order totals. No changes to the organizer inputs, application behaviour or scoring thresholds were needed. No human review is claimed.
 
 The previous runner failed 18 of the first 19 new checks. All 22 final checks passed in the 130-test suite. The before and after replays each scored 34/40. The revised runner checked 45 alternative cards with zero detected violations. Codex verified the JSON and CSV against each other and compared prior per-case fields. The [test notes](TESTING.md#evaluation-coverage-on-24-december-2026) describe the six unresolved cases and the separate live checks. Both browser sizes and all eight MCP tools passed locally and on the existing Render preview. No model calls, paid provisioning or deployment took place.
+
+## 25 December 2026 · Chat questions and approval
+
+The user asked Codex to continue from the current GitHub source, improve a safety or ambiguity issue and verify it without publishing private inputs. OpenAI Codex checked out `01d96b8` and restored the organizer inputs separately for local testing. It traced the handling of “Confirm?” and “Cancel my order?” through punctuation removal and command dispatch.
+
+Codex wrote and reviewed `action_clarification` in `agent/language.py`, the early return in `agent/genie.py`, the HTTP regression cases and the browser check. It refined the wording rules to keep explicit browsing and tracking available and to require a new preview after an uncertain approval. No independent human review is claimed.
+
+The previous version failed 25 of the initial 26 checks. All 33 final cases passed in the 163-test suite. The local evaluation remained at 34/40. The [verification notes](TESTING.md#chat-approval-on-25-december-2026) distinguish the new local browser check from the standard journeys on the older Render deployment. No live language model, paid resource or new deployment was used.

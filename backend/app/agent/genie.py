@@ -15,7 +15,7 @@ from ..services import plans
 from ..services.guardrails import Problem, combine, require
 from .cart_edits import ORDINALS, ask_for_line, parse_edit, resolve_line
 from .client import connect
-from .language import budget, filters, limits, quantity
+from .language import action_clarification, budget, filters, limits, quantity
 from .providers import mode
 
 # Striped locks bound memory and serialize turns for a given user in one worker.
@@ -141,6 +141,11 @@ class Turn:
     async def run(self):
         t = self.text
         pending = self.state.pop("pending", None)
+        question = action_clarification(self.message)
+        if question:
+            self.remember_options([])
+            self.send("clarification", {})
+            return question
         listed_version = self.state.pop("listed_version", None)
         if t in YES:
             if not pending or self.received <= pending.get("shown", 0):

@@ -65,6 +65,16 @@ The previous runner at `00cb498` failed 18 of the first 19 new tests. It skipped
 
 The JSON and CSV store the count in `alternatives` for each case. The total counts appearances, so a dish displayed twice counts twice. The runner compares records with the supplied catalogue and uses the application's allergen vocabulary. It cannot verify ingredients beyond that evidence. The measured zero violations apply only to the checks run.
 
+## Chat approval on 25 December 2026
+
+Run `python -m pytest -q backend/tests/test_chat_consent.py`. On `01d96b8`, 25 of the initial 26 checks failed. A question could approve a pending simulated order, cancel an active one, or change a budget. Some other failures indicated a missing clarification. Rejections and either-or requests could also reach dish selection.
+
+The 33 final cases verify the cart, budget, order state and approval flow. They cover both stages above ₹2,000, several question marks, ellipses, negations, conflicting choices, stale suggestions, explicit commands and browsing. An uncertain approval ends the chat preview. A clear new preview and approval still work. The rule uses words and punctuation, so unsupported wording and a transcript that omits uncertainty remain limitations.
+
+- The full Python 3.12 suite passed 163 tests with one existing Pydantic lifespan warning. Ruff formatting and the E4, E7, E9, F and I checks passed on the four changed Python files. The broader lint run also reported two existing broad exception handlers in `genie.py`.
+- The production React build and local eight-tool SDK round trip passed. The extended browser test passed in fresh 390 and 1340 pixel Chromium contexts. It checks that “Confirm?” hides the approval button, that a new preview restores it and that the original checkout and cancellation flow still works.
+- A separate local demo replay scored 34/40 with no detected violations across the implemented checks. It verified 17 simulated orders and 45 fallback cards. Cases 5, 6, 15, 20, 29 and 34 remain unresolved. All per-case fields except elapsed time matched the [24 December report](evals/report.md). The mean was 3.10 calls and 0.474 seconds per case while the full suite was also running. The model-required command stopped in demo mode.
+
 ## Evaluation files
 
 The runner writes its latest output over report.md, results.csv and results.json inside evals. The saved baseline.json was produced on the original revision in the same environment. Archive reports before re-running. The advanced runner writes advanced.json and expects demo mode. A model run requires explicit provider configuration. `--require-ai` on the original runner stops if no model is configured.
@@ -90,6 +100,8 @@ On 23 December 2026 the same deployed revision passed a repeat of the public hom
 
 On 24 December 2026, Render still reported `208486e` live on the free plan. The home page and readiness check returned 200. Anonymous profile requests and unauthenticated or invalid MCP requests returned 401. A disposable token unlocked all eight tools and a simulated order through cancellation. The 390 and 1340 pixel Chromium journeys passed in separate fresh contexts. One readiness request took about 26 seconds. The Render query found no error entries during the checks and returned no HTTP traffic or latency samples. Remaining workspace allowances were unavailable.
 
-Automatic deployment is off. The 23 December swap changes have only been verified locally. A manual redeployment resets the free service's temporary SQLite data and sessions.
+On 25 December 2026 the public readiness URL first returned 502. A retry took about 26 seconds and returned 200 in demo mode. The home page, readiness, anonymous profile denial, missing and invalid MCP token checks, disposable evaluation token, and all eight SDK calls passed. The original desktop and mobile browser journeys passed on the live service. These checks used the same proxy and browser trust setup as the previous day. Render returned no error log entries or HTTP latency samples for the check window, so the cause of the initial 502 is unconfirmed.
+
+Automatic deployment is off. Render still served `208486e`. The 23 December swap changes and the 25 December consent checks have only been verified locally. The new browser check requires the updated app. Remaining build minutes, bandwidth and account spending limits were unavailable. A manual redeployment resets the free service's temporary SQLite data and sessions.
 
 The 34/40 result is a local evaluation. No remote organizer score is reported. These checks do not establish durability or future uptime.

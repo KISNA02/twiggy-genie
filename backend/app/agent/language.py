@@ -10,6 +10,40 @@ COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4, "do": 2}
 COUNT_PATTERN = r"\d+|" + "|".join(COUNTS)
 
 
+def action_clarification(message: str) -> str | None:
+    """Check the original wording before punctuation is removed for command matching."""
+    raw = " ".join(message.lower().split())
+    if re.search(
+        r"^(?:please )?wait\b|\b(?:don['’]?t|do not|never(?! mind\b)|no longer|not yet|hold off|"
+        r"not (?:add|order|confirm|place|cancel)|mat (?:karo|karna))\b",
+        raw,
+    ):
+        return "I haven't changed anything. What would you like instead? Please repeat any restrictions."
+    if re.search(r"\bor\b", raw):
+        return "Which option should I use? Please give one choice and repeat any restrictions."
+    if not re.search(r"[?？؟…]|\.\s*\.|^(?:should|could|can|would) (?:i|we)\b", raw):
+        return None
+
+    if re.search(r"\bcancel\b", raw):
+        return "Do you want to cancel your latest order? Nothing was cancelled. Type “cancel my order” to proceed."
+    if re.search(r"\b(?:yes|haan|confirm|place|checkout)\b", raw):
+        return "No order was placed. Would you like to review your cart? Type “preview” before confirming."
+    if re.search(r"\b(?:change|set|raise)\b.*\bbudget\b", raw):
+        return "Your budget is unchanged. What limit should I use? Type “change budget to” followed by the amount."
+    if re.search(r"\b(?:add|remove|delete|replace|swap|make|isko)\b", raw):
+        return "Your cart is unchanged. Which cart action do you want? Please give one clear instruction."
+    # Preserve explicit discovery, cart inspection and tracking questions.
+    if re.match(r"^(?:please )?(?:show|suggest|find|recommend)\b", raw):
+        return None
+    if re.search(r"\b(?:view|check|what.*in)\b.*\bcart\b", raw):
+        return None
+    if re.fullmatch(
+        r"cart|(?:please )?track(?: my| the)? order(?: please)?", raw.strip("!?.")
+    ):
+        return None
+    return "Are you browsing or ordering? Say “show” or “order” followed by a dish and any restrictions."
+
+
 def parse_count(word: str) -> int:
     return int(word) if word.isdigit() else COUNTS[word]
 

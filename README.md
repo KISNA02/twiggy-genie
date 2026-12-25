@@ -10,6 +10,8 @@ Checkout revalidates the cart and requires a single-use confirmation, with a sec
 
 Select **Try a demo**. The first visit after an idle period can take about a minute. This free preview uses the original menu and a rule-based assistant. Its database is temporary. Accounts, carts and simulated orders may reset when the service sleeps or restarts.
 
+**Version note, 25 December 2026.** The free preview still runs `208486e`. On that build, “Confirm?” can approve a pending simulated order. Use “stop” to end checkout. The [new chat checks](TESTING.md#chat-approval-on-25-december-2026) and the 23 December swap changes are verified locally and pending deployment.
+
 ## Reviewer quick start
 
 **Test login** — Select **Try a demo** to create an isolated vegetarian Bengaluru account. No password or shared credentials are needed. For email and password testing, use the [disposable login generator](#dedicated-test-login).
@@ -23,11 +25,11 @@ Select **Try a demo**. The first visit after an idle period can take about a min
 | Feature status | Verification |
 |---|---|
 | Streamable HTTP `/mcp` and `POST /api/eval/token` | All eight tools exercised with the official Python MCP client |
-| Catalogue, cart, confirmations and tracking | 130 tests passed locally, including 22 checks of the evaluation runner |
+| Catalogue, cart, confirmations and tracking | 163 tests passed locally, including 33 chat approval and ambiguity cases |
 | Discovery, group planning, budget and wallet | Desktop, tablet and mobile Chromium checks passed |
 | Organizer scenarios | 34 of 40 passed in rule-based mode. [Six cases remain unresolved](PROJECT_AUDIT.md) |
 | Live Groq and Gemini requests | Unverified. Tests used intercepted provider responses |
-| Hosting | Free Render preview rechecked on 24 December 2026 at revision `208486e`. The new swap safeguards are pending deployment. Persistent storage and availability through 31 January 2027 remain outstanding |
+| Hosting | Free Render preview rechecked on 25 December 2026. The first readiness request returned 502 and the retry succeeded. Persistent storage and availability through 31 January 2027 remain outstanding |
 
 ## Setup from a public clone
 
@@ -55,7 +57,7 @@ Open [the dashboard](http://127.0.0.1:8000) and check [catalogue readiness](http
 |---|---|
 | Feature inventory, known gaps and test status | [Features](ADVANCED_FEATURES.md) · [Audit](PROJECT_AUDIT.md) |
 | Implementation and trade-offs | [Architecture](ARCHITECTURE.md) · [Algorithms](ALGORITHMS.md) |
-| Reproduce the 130 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
+| Reproduce the 163 tests, eight MCP tools and Chromium checks | [Testing](TESTING.md) · [Evaluation](evals/report.md) |
 | Baseline and advanced results | [Innovation report](INNOVATION_REPORT.md) · [Raw results](evals/advanced.json) |
 | Getting started and hosting | [Windows](WINDOWS_SETUP.md) · [Deployment notes](DEPLOYMENT.md) |
 | Present or study the build | [Three-minute demo](DEMO.md) · [Walkthrough](WALKTHROUGH.md) · [50 questions](INTERVIEW.md) · [AI assistance](AI_USAGE_LOG.md) |
@@ -227,10 +229,10 @@ Run `python -m evals.run_evals --require-ai` only after configuring a provider a
 | Alternative dishes checked | 45 across 15 cases, counting each displayed card |
 | Observed constraint violations | 0 under the implemented checks |
 | Mean tool calls | 3.10 per case including follow-up confirmations |
-| Mean elapsed time | 0.329 seconds per case on 24 December 2026 |
+| Mean elapsed time | 0.329 seconds on 24 December and 0.474 seconds in the 25 December local replay |
 | Outcomes | 17 verified orders after approval, 6 clarifications and 17 refusals, including 6 failed requests |
 | LLM tokens and cost | No live model run. No inference cost measured |
-| Automated tests | 130 passed locally on Python 3.12 |
+| Automated tests | 163 passed locally on Python 3.12 |
 
 The [24 December replay](TESTING.md#evaluation-coverage-on-24-december-2026) checks the alternatives shown after a refusal and verifies each checkout turn before sending another approval. Four of the six unresolved cases showed alternatives. They still failed because the requested dish or cuisine was unavailable. The [earlier results](https://github.com/KISNA02/twiggy-genie/blob/00cb49898b5fc494cf68dc7fc9b9dcd57cf3d01c/evals/report.md) remain available.
 
@@ -258,7 +260,7 @@ Additional authenticated planning routes are listed in [Architecture](ARCHITECTU
 
 ## AI usage log
 
-OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration and representative dish imagery. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. On 22 December, Codex also reproduced incorrect removals, revised the chat editing logic and added regression tests. On 23 December, Codex fixed partial cart changes on failed swaps and tested the revised source locally and the older preview remotely. On 24 December, Codex added checks for fallback dishes and checkout responses, ran the evaluation and refreshed the reports. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
+OpenAI Codex generated and revised the application, tests, runner and documentation using the supplied project and submission instructions. An OpenAI image tool created the landing illustration and representative dish imagery. Codex inspected outputs, debugged structured MCP responses and ran the listed checks. On 22 December, Codex also reproduced incorrect removals, revised the chat editing logic and added regression tests. On 23 December, Codex fixed partial cart changes on failed swaps and tested the revised source locally and the older preview remotely. On 24 December, Codex added checks for fallback dishes and checkout responses, ran the evaluation and refreshed the reports. On 25 December, Codex reproduced accidental approvals, added a check for uncertain wording and expanded the browser and backend tests. Independent human line-by-line review remains outstanding. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
 
 ## Protecting private files
 
